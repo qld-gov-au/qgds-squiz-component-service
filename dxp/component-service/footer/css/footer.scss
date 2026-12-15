@@ -25,6 +25,24 @@
   // 2. Column borders
   --qld-footer-column-border-color: var(--qld-footer-color-border);
 
+  // Measurements
+  --qld-footer-font-size: var(--font-size-xs);
+  --qld-footer-title-font-size: var(--font-size-sm);
+  --qld-footer-gap: var(--spacing-sm); // source 0.75rem (12px), nearest token
+  --qld-footer-spacing: var(--spacing-sm);
+  --qld-footer-padding-y: var(--spacing-xl);
+  --qld-footer-top-border-width: #{toRem(4)};
+  --qld-footer-special-border-default-width: 0.13rem;
+  --qld-footer-special-border-thin-width: 0.06rem;
+  --qld-footer-crest-max-width: 15.72rem;
+
+  border-top: solid;
+  border-top-width: var(--qld-footer-top-border-width);
+  border-top-color: var(--qld-footer-color-design-accent);
+  background: var(--qld-footer-color-background);
+  color: var(--qld-footer-color-text);
+  font-size: var(--qld-footer-font-size);
+
   @media (width <= 991.98px) {
     --qld-footer-column-border-color: transparent;
   }
@@ -55,27 +73,9 @@
     --qld-footer-color-background: #09549f;
   }
 
-  // Measurements
-  --qld-footer-font-size: var(--font-size-xs);
-  --qld-footer-title-font-size: var(--font-size-sm);
-  --qld-footer-gap: var(--spacing-sm); // source 0.75rem (12px), nearest token
-  --qld-footer-spacing: var(--spacing-sm);
-  --qld-footer-padding-y: var(--spacing-xl);
-  --qld-footer-top-border-width: #{toRem(4)};
-  --qld-footer-special-border-default-width: 0.13rem;
-  --qld-footer-special-border-thin-width: 0.06rem;
-  --qld-footer-crest-max-width: 15.72rem;
-
   @media (width >= 992px) {
     padding-block: var(--qld-footer-padding-y);
   }
-
-  border-top: solid;
-  border-top-width: var(--qld-footer-top-border-width);
-  border-top-color: var(--qld-footer-color-design-accent);
-  background: var(--qld-footer-color-background);
-  color: var(--qld-footer-color-text);
-  font-size: var(--qld-footer-font-size);
 
   a:not(.btn),
   a.nav-link {
