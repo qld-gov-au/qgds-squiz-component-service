@@ -43,7 +43,7 @@
     "eslint-import-resolver-alias": "^1.1.2",
     "eslint-plugin-import": "^2.31.0",
     "express": "^4.19.2",
-    "glob": "^11.0.0",
+    "glob": "^14.0.6",
     "globals": "^15.14.0",
     "happy-dom": "^15.11.7",
     "kill-port": "^2.0.1",
