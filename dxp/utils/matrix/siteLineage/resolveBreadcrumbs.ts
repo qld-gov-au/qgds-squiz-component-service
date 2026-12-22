@@ -2,7 +2,7 @@ import previewBreadcrumbs from './fixtures/preview-breadcrumbs.json';
 import {fetchSiteLineage} from './fetchSiteLineage.js';
 import {resolveHomepagePaths} from './homepagePaths.js';
 import {siteLineageToBreadcrumbs} from './siteLineageToBreadcrumbs.js';
-import {resolveComponentEnv, resolveContentApiBase, resolveCtxAssetId, resolveCtxPageUrl} from '../pageUrl/index.js';
+import {hasPlacementContext, resolveComponentEnv, resolveContentApiBase, resolveCtxAssetId, resolveCtxPageUrl} from '../pageUrl/index.js';
 import type {BreadcrumbItem, DxpComponentInfo, ResolveBreadcrumbsOptions} from './types.js';
 
 // Only expected fallbacks (warnings) and failures (errors) are logged.
@@ -19,7 +19,7 @@ function resolvePreviewFallback(info: DxpComponentInfo | undefined): {
     usePreview: boolean;
     reason: string;
 } {
-    if (!resolveCtxAssetId(info) && !resolveCtxPageUrl(info)) {
+    if (!hasPlacementContext(info)) {
         return {usePreview: true, reason: 'no-placement'};
     }
 

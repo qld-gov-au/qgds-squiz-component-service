@@ -1,71 +1,84 @@
-> Ported from the QGDS source repo. File paths, `npm run` commands and Storybook references below describe the source repo; in kernel use `npx vitest run dxp/component-service/breadcrumbs` and `npm run cmp`. Preview fixtures are `example*.data.json`.
+> Ported from the QGDS source repo. In this kernel repo use `npx vitest run dxp/component-service/breadcrumbs` and `npm run cmp`. Preview fixtures are `example*.data.json` at the component root.
 
 # Breadcrumbs
 
-Shows the trail from the site root to the page the component is placed on. It is used on Queensland Government pages below the banner or header, wherever a trail is wanted.
+Shows the trail from the site root to the page the component is placed on. Used below the banner or header wherever a trail is wanted.
+
+## Folder layout
+
+| Path | Contents |
+| ---- | -------- |
+| Root | `main.ts`, `manifest.json`, `preview.html`, `example.data.json`, `preview-trail.json`, `main.test.ts` |
+| [`css/`](css/) | `breadcrumbs.scss` |
+| [`js/`](js/) | `frontend.js` (collapse control for long trails) |
 
 ## DXP
 
 - **Manifest name:** `breadcrumbs`
 - **Namespace:** `qgds-bs5`
-- **Version:** `0.1.0`. Bump `manifest.json` `version` on deploy-worthy changes.
+- **Version:** `0.1.0` — bump `manifest.json` `version` on deploy-worthy changes
 - **Entry:** `main.ts`
 
 ## CMS fields
 
-- **Wrapper classes** (`wrapperClasses`): extra classes on the `nav`. Optional.
+- **Wrapper classes** (`wrapperClasses`): optional extra classes on the `nav`
 
-The trail itself is not editable. It is derived from site lineage, so editors place the component and the trail follows the page.
+The trail is not editable in the CMS; it follows Matrix site lineage for the placement page.
 
 ## Data
 
-`main` calls `resolveBreadcrumbs(componentUtilities)` from `src/components/utils/matrix/siteLineage/`.
+`main` calls `resolveBreadcrumbs()` from [`dxp/utils/matrix/siteLineage/resolveBreadcrumbs.ts`](../../utils/matrix/siteLineage/resolveBreadcrumbs.ts). Preview trail items come from `preview-trail.json` (`previewItems`).
 
-- **Live page with a placement:** the trail comes from Matrix site lineage. The current page is the last item.
-- **Live page with no placement:** returns `""`. The mock trail is never shown on a live page.
-- **Editor, Storybook (no utilities), or local dev (`IS_LOCAL`, `npm run dev:dxp`) with no placement:** shows the mock trail from `preview-trail.json`. This is passed to `resolveBreadcrumbs` as `previewItems`, so the fixture in `siteLineage/fixtures/` is not used here.
-- **Homepage, not-found page, empty lineage, or Matrix env missing or failing:** returns `""`.
-- **Hidden (TYPE_2) links:** an ancestor is dropped when the link into it is hidden. A folder is also dropped when its link to the next trail item is hidden, so page → folder → page shows only the two pages. Pages are never dropped by the outgoing-link rule, and the current page is always shown.
+- **Live page with placement:** trail from Matrix site lineage; current page is the last item
+- **Live page with placement but no Matrix env / failed fetch:** returns `""`
+- **Live page with utilities and no placement** (not editor, not local dev): returns `""`
+- **Editor, no utilities, or local dev (`IS_LOCAL`) with no placement:** mock trail from `preview-trail.json`
+- **Homepage, 404-pattern titles, empty lineage:** returns `""`
+- **Hidden (TYPE_2) links:** ancestors hidden via non-menu inbound links are omitted; folders are dropped when the link to the next crumb is hidden
 
-Matrix env keys are declared in `manifest.json` `environment`. `API_HOME_PATHS` sets extra homepage paths. Unit tests use a stubbed `fetch` and `siteLineage/fixtures/site-lineage-page-content.json`. They never call Matrix.
+Matrix env keys are listed in `manifest.json` `environment`. `API_HOME_PATHS` adds extra homepage paths (comma-separated). Tests stub `fetch` and use [`site-lineage-page-content.json`](../../utils/matrix/siteLineage/fixtures/site-lineage-page-content.json).
 
-**Logging:** `resolveBreadcrumbs` logs only warnings (preview fallback, missing Matrix env) and errors (failed request). The shared lineage diagnostics (`siteLineageLog.ts`, also used by the header) are off by default. Set `SITE_LINEAGE_DEBUG=true` in the repo `.env` to see them during `npm run dev:dxp`.
+**Logging:** `resolveBreadcrumbs` warns on preview fallback and missing Matrix env; errors on failed requests. Shared lineage diagnostics (`siteLineageLog.ts`) are off by default. Set `SITE_LINEAGE_DEBUG=true` in `.env` during `npm run dev` to enable verbose lineage logs.
 
-## Markup parity
+## Markup
 
-Matches `breadcrumbs.hbs`:
+QGDS Bootstrap 5 structure:
 
 - `nav[aria-label="breadcrumb"] > ol.breadcrumb > li.breadcrumb-item`
-- Ancestors are links. The current page is `li.breadcrumb-item.active[aria-current="page"]` as text.
+- Ancestors are links; current page is `li.breadcrumb-item.active[aria-current="page"]` (text only)
 
-Differences from the Handlebars version:
+Edge differences from legacy Handlebars:
 
-- Empty output returns `""` instead of an empty `nav`. An empty `.breadcrumb` is picked up first by `initBreadcrumb()`, so it would stop the real trail being initialised.
-- `data-href` is not rendered on the current item. No CSS or JS reads it.
+- Empty output is `""` (not an empty `nav`), so client init does not attach to a blank list
+- No `data-href` on the current item
 
 ## Styles and scripts
 
-- **SCSS:** `breadcrumbs.scss` is registered in `src/css/main.scss`.
-- **JS:** `initBreadcrumb()` in `breadcrumbs.functions.js` is registered in `src/js/qld.bootstrap.js`. It adds the collapse control for trails longer than five items (three when they overflow).
+- **SCSS:** `css/breadcrumbs.scss` — included via [`src/styles/main.scss`](../../../src/styles/main.scss)
+- **JS:** `js/frontend.js` — loaded with other components in [`src/scripts/main.js`](../../../src/scripts/main.js). Adds the collapse control for trails longer than five items (three when overflowing)
+
+`preview.html` loads the public QGDS `qld.bootstrap.min.js` CDN bundle for raw cmp preview; kernel dev on port 4000 uses `frontend.js` instead (with guards against double init).
 
 ## Overlap with the banner
 
-The banner's `showBreadcrumbs` option renders its own trail with the legacy `getLineage` helper. A page with both the banner trail and this component would show two trails. The planned fix is to hide page-level breadcrumbs when the banner renders its own. That change is pending on the banner branch, and it is not part of this component.
+The banner `showBreadcrumbs` option renders its own trail via legacy lineage helpers. A page with both would show two trails until banner-side deduplication ships.
 
 ## Tests
 
-- **File:** `main.test.ts`
-- **Covers:** the trail markup, the current page item, empty output for a live page with no placement or no trail, escaping of names, URLs and wrapper classes, the editor, local dev (`IS_LOCAL`) and Storybook mock trail, and the failed-request path.
-- **Also:** `breadcrumbs.test.js` covers the Handlebars markup and the `initBreadcrumb()` behaviour. Keep it passing.
-- **Lineage:** `src/components/utils/matrix/siteLineage/resolveBreadcrumbs.spec.ts`
-- Run: `npm run test:run` or `npx vitest run src/components/bs5/breadcrumbs src/components/utils/matrix/siteLineage`
+- **Component:** `main.test.ts` — markup, placement/preview modes, escaping, editor, `IS_LOCAL`, failed fetch
+- **Lineage:** `dxp/utils/matrix/siteLineage/resolveBreadcrumbs.spec.ts`, `siteLineageToBreadcrumbs.spec.ts`
+
+Run:
+
+```bash
+npx vitest run dxp/component-service/breadcrumbs dxp/utils/matrix/siteLineage/resolveBreadcrumbs.spec.ts dxp/utils/matrix/siteLineage/siteLineageToBreadcrumbs.spec.ts
+```
 
 ## Preview
 
-- **DXP:** `npm run dev:dxp`, then open the breadcrumbs entry in the dev UI. It shows the mock trail from `preview-trail.json`, with the last item as the current page.
-- **Mock trail:** edit `preview-trail.json` to change the trail. Each item needs `title` and `url`. The last item is the current page. Add more than five items to check the collapse (`Home › ••• › …`) at desktop width. Titles and URLs are escaped, so you can test awkward characters.
-- **Mock URLs are `#` anchors.** Real-looking paths 404 on the dev server when clicked. Keep `#` anchors unless you are testing navigation against a real site.
-- **Narrow windows show only the parent link.** Below the `lg` breakpoint (992px) the QGDS styles hide every item except the parent, which shows as a back link. This matches the Handlebars component. Widen the window to 992px or more to see the full trail and the collapse.
-- **Wrapper classes:** set `wrapperClasses` in `preview.data.json` to test extra classes on the `nav`. This file holds only that field. The trail is never edited there.
-- **Storybook:** `npm run storybook` (`breadcrumbs.stories.js`, HBS markup, not the Edge component).
-- Restart `dev:dxp` after changing `manifest.json`.
+- **`npm run cmp`** (or **`npm run dev`**): open the breadcrumbs entry in the component dev UI (~port 3000 / 5555). Mock trail from `preview-trail.json`; last item is the current page
+- **Mock trail:** edit `preview-trail.json` (`title`, `url` per item). Use more than five items to exercise collapse at ≥992px width
+- **Mock URLs:** `#` anchors avoid 404s on the dev server
+- **Responsive:** below 992px, styles show only the parent as a back link; widen to see the full trail
+- **Wrapper classes:** set `wrapperClasses` in `example.data.json`
+- Restart cmp after changing `manifest.json`

@@ -329,6 +329,11 @@ export function resolveCtxAssetId(info?: PageUrlComponentInfo): string {
     return '';
 }
 
+/** True when the component has a placement asset ID or page URL in context. */
+export function hasPlacementContext(info?: PageUrlComponentInfo): boolean {
+    return Boolean(resolveCtxAssetId(info) || resolveCtxPageUrl(info));
+}
+
 /** Resolve the Content API base URL from component-set env or the current page origin. */
 export function resolveContentApiBase(info?: PageUrlComponentInfo): string {
     const {MX_API} = resolveComponentEnv(info);

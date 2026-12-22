@@ -3,10 +3,10 @@
  *
  * Builds the trail for the page the component is placed on from Matrix site
  * lineage. Markup matches `breadcrumbs.hbs`. The collapse control is added
- * client-side by `initBreadcrumb()` in `qld.bootstrap.js`.
+ * client-side by `js/frontend.js` (bundled via `src/scripts/main.js`).
  */
 import {html} from '../../utils/html.js';
-import {resolveCtxAssetId, resolveCtxPageUrl} from '../../utils/matrix/pageUrl/index.js';
+import {hasPlacementContext} from '../../utils/matrix/pageUrl/index.js';
 import {resolveBreadcrumbs} from '../../utils/matrix/siteLineage/resolveBreadcrumbs.js';
 import type {BreadcrumbItem, DxpComponentInfo} from '../../utils/matrix/siteLineage/types.js';
 import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
@@ -37,7 +37,7 @@ export default {
         const editMode = Boolean(typeof ctx === 'object' && ctx?.editor);
         // Local dev (`dev:dxp`, IS_LOCAL) shows the same preview trail as the editor.
         const previewMode = editMode || isLocalDevRuntime(componentUtilities);
-        const placed = Boolean(resolveCtxAssetId(componentUtilities) || resolveCtxPageUrl(componentUtilities));
+        const placed = hasPlacementContext(componentUtilities);
 
         // A live page with no placement context shows nothing. Storybook (no
         // utilities), the editor and local dev fall through to the preview trail.

@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "breadcrumbs",
   "displayName": "Breadcrumbs",
   "description": "QGDS Bootstrap 5 breadcrumbs. The trail is built from the Matrix site lineage for the page the component is placed on.",
@@ -37,23 +37,7 @@
       "required": false
     },
     {
-      "name": "AMAPI_TOKEN",
-      "required": false
-    },
-    {
       "name": "IS_LOCAL",
-      "required": false
-    },
-    {
-      "name": "AMAPI_CACHE_TTL_WEEKS",
-      "required": false
-    },
-    {
-      "name": "AMAPI_DISK_CACHE",
-      "required": false
-    },
-    {
-      "name": "BASE_URL",
       "required": false
     }
   ],
