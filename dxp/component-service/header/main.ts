@@ -7,13 +7,13 @@ import type {DxpComponentInfo} from '../../utils/matrix/siteLineage/types';
 import type {HeaderInput} from './lib/types';
 import {xssSafeContent} from '../../utils/xss';
 import {editorSqField} from './lib/editorSqField';
-import {isLocalDevRuntime} from './lib/localDevRuntime';
+import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 
 export default {
     async main(input: HeaderInput = {}, info?: DxpComponentInfo) {
         const isLocal = isLocalDevRuntime(info);
         const editMode = Boolean(info?.ctx?.editor || isLocal);
-        const {navigation, metadata} = await resolveNavbarPayload(info, input);
+        const {navigation, metadata, navError} = await resolveNavbarPayload(info, input);
 
         const resolvedInput = await resolveHeaderSquizLinks(input, info);
         const preHeaderHtml = renderPreHeader({input: resolvedInput, editMode});
@@ -31,6 +31,7 @@ export default {
             metadata,
             editMode,
             navigationId,
+            navError,
         });
 
         const advancedClasses = input.componentAdvancedOptions?.classes?.trim() || '';

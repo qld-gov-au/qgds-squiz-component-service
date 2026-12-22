@@ -94,20 +94,7 @@ export function resolveBrandContent(brandLayout: BrandLayout, input: HeaderInput
                 subline: mainContent.subline,
             };
 
-        case 'endorsedBrand': {
-            const primaryImage = hasSquizImage(mainContent.logo) && squizImageSrc(mainContent.logo) ? mainContent.logo : undefined;
-
-            return {
-                brandLayout,
-                brandClassNames: baseClass,
-                primaryCoa: primaryImage ? 'default' : resolveFallbackPrimaryCoa(mainContent, input),
-                primaryImage,
-                secondaryImage: mainContent.secondaryLogo,
-                siteTitle: mainContent.siteTitle,
-                subline: mainContent.subline,
-            };
-        }
-
+        case 'endorsedBrand':
         case 'standaloneBrand': {
             const primaryImage = hasSquizImage(mainContent.logo) && squizImageSrc(mainContent.logo) ? mainContent.logo : undefined;
 

@@ -3,7 +3,7 @@ import {resolveMainPaletteClass, resolvePreHeaderPaletteClass} from './resolveBr
 
 describe('resolveBrandPalettes', () => {
     it('derives main palette from brand layout only', () => {
-        expect(resolveMainPaletteClass('masterBrand', 'dark-alt')).toBe('default');
+        expect(resolveMainPaletteClass('masterBrand')).toBe('default');
         expect(resolveMainPaletteClass('coBrand')).toBe('dark');
         expect(resolveMainPaletteClass('endorsedBrand')).toBe('dark-alt');
         expect(resolveMainPaletteClass(null)).toBe('default');

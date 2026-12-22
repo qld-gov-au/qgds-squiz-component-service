@@ -18,7 +18,7 @@ import {resolveContentApiUrlResolutionBase, resolveCtxAssetId} from '../../utils
 import {buildLineageAssetContentApiUrl, buildSiteLineageFetchHeaders} from '../../utils/matrix/siteLineage/fetchSiteLineage.js';
 import type {DxpComponentInfo} from '../../utils/matrix/siteLineage/types.js';
 import {siteLineageLog} from '../../utils/matrix/siteLineage/siteLineageLog.js';
-import {isLocalDevRuntime} from '../header/lib/localDevRuntime.js';
+import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 import {formatLastUpdated} from './formatLastUpdated.js';
 import previewLastUpdated from './preview-last-updated.json';
 

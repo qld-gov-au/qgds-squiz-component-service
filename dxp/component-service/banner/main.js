@@ -7,7 +7,7 @@ import {html} from '../../utils/html';
 import {xssSafeContent} from '../../utils/xss';
 import {resolveBreadcrumbs} from '../../utils/matrix/siteLineage/resolveBreadcrumbs.ts';
 import {resolveCtxAssetId, resolveCtxPageUrl} from '../../utils/matrix/pageUrl/index.ts';
-import {isLocalDevRuntime} from '../header/lib/localDevRuntime.ts';
+import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 import {resolveSquizLink, squizLinkHref, squizLinkLabel} from '../../utils/squizLink.ts';
 
 const CTA_TYPES = ['buttons', 'cards', 'cards-mixed'];

@@ -1,14 +1,13 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {enrichSectionNavigationChildDescriptions, resolveSiteHeaderNavigation} from '../../../utils/matrix/siteLineage/index';
 import masterBrandData from '../example.data.json';
+import {fetchGeneratedSiteNavigation} from './fetchGeneratedSiteNavigation';
 import {resolveNavbarPayload} from './resolveNavbarPayload';
 
-const {lineageHub} = vi.hoisted(() => ({
-    lineageHub: {
+const {generatedHub} = vi.hoisted(() => ({
+    generatedHub: {
         id: 'live-hub',
         title: 'Live hub',
         url: '/live',
-        assetType: 'page_content',
         children: [
             {
                 id: 'child-1',
@@ -19,118 +18,79 @@ const {lineageHub} = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('./fetchGeneratedSiteNavigation', () => ({
+    hasSiteRootAssetId: (value: unknown) => typeof value === 'string' && value.trim() !== '',
+    fetchGeneratedSiteNavigation: vi.fn(),
+}));
+
 vi.mock('../../../utils/matrix/siteLineage/index', () => ({
     resolveHeaderHomeUrl: vi.fn(() => '/'),
-    resolveSiteHeaderNavigation: vi.fn().mockResolvedValue([lineageHub]),
-    enrichSectionNavigationChildDescriptions: vi.fn(async (items) => items),
 }));
 
-vi.mock('../../../utils/matrix/contentApiLocalProxy/resolveLineageContentApiFetchImpl', () => ({
-    resolveLineageContentApiFetchImpl: vi.fn(() => vi.fn()),
-}));
-
-const productionEnv = {
-    API_IDENTIFIER: 'id',
-    BASE_DOMAIN: 'https://example.com',
-    BASE_PATH: '/site',
-    MX_API: 'https://api.example.com/__api',
-    BEARER_AUTH: 'token',
-};
+const navUri = 'matrix-asset://apiIdentifier/45049';
 
 describe('resolveNavbarPayload', () => {
     beforeEach(() => {
-        vi.mocked(resolveSiteHeaderNavigation).mockClear();
-        vi.mocked(enrichSectionNavigationChildDescriptions).mockClear();
+        vi.mocked(fetchGeneratedSiteNavigation).mockReset();
+        vi.mocked(fetchGeneratedSiteNavigation).mockResolvedValue({
+            ok: true,
+            items: [generatedHub],
+            assetUrl: 'https://example.com/site',
+        });
     });
 
-    it('uses preview navigation when lineage env is not configured', async () => {
+    it('uses preview navigation when navigation asset is not configured', async () => {
         const payload = await resolveNavbarPayload(undefined, masterBrandData);
         expect(payload.navigation.some((item) => item.text === 'Simple list')).toBe(true);
+        expect(fetchGeneratedSiteNavigation).not.toHaveBeenCalled();
     });
 
-    it('returns empty nav when lineage env is missing and input has no preview navigation', async () => {
+    it('returns empty nav with error when no asset and no preview navigation', async () => {
         const payload = await resolveNavbarPayload(undefined, {
             brandLayout: 'masterBrand',
         });
         expect(payload.navigation).toHaveLength(0);
+        expect(payload.navError).toContain('site root asset');
     });
 
-    it('prefers lineage over preview navigation when lineage env is configured', async () => {
-        const payload = await resolveNavbarPayload({env: productionEnv}, masterBrandData);
+    it('prefers generated nav over preview when navigation asset is set', async () => {
+        const payload = await resolveNavbarPayload({env: {}}, {
+            ...masterBrandData,
+            siteRootAssetId: navUri,
+        });
         expect(payload.navigation.some((item) => item.text === 'Live hub')).toBe(true);
         expect(payload.navigation.some((item) => item.text === 'Simple list')).toBe(false);
+        expect(fetchGeneratedSiteNavigation).toHaveBeenCalledWith(navUri, expect.anything());
     });
 
-    it('uses manifest preview navigation on local dev even when AMAPI env is configured', async () => {
+    it('uses manifest preview navigation on local dev even when navigation asset is set', async () => {
         const payload = await resolveNavbarPayload(
             {
-                env: {
-                    IS_LOCAL: 'true',
-                    AMAPI_TOKEN: 'dev-token',
-                    BASE_DOMAIN: 'https://www.arts.qld.gov.au',
-                    MX_API: 'http://localhost:4000/__api',
-                },
-                fns: {
-                    resolveUri: () => '',
-                    resolveMatrixAssetById: async () => null,
-                },
+                env: {IS_LOCAL: 'true'},
             },
-            masterBrandData,
+            {
+                ...masterBrandData,
+                siteRootAssetId: navUri,
+            },
         );
 
         expect(payload.navigation.some((item) => item.text === 'Simple list')).toBe(true);
         expect(payload.navigation.some((item) => item.text === 'Live hub')).toBe(false);
-        expect(resolveSiteHeaderNavigation).not.toHaveBeenCalled();
+        expect(fetchGeneratedSiteNavigation).not.toHaveBeenCalled();
     });
 
-    it('uses lineage via AMAPI when preview navigation is absent on input', async () => {
-        const payload = await resolveNavbarPayload(
-            {
-                fns: {
-                    resolveUri: () => '',
-                    resolveMatrixAssetById: async () => null,
-                },
-                env: {
-                    AMAPI_TOKEN: 'dev-token',
-                    BASE_DOMAIN: 'https://www.arts.qld.gov.au',
-                    MX_API: 'http://localhost:4000/__api',
-                },
-            },
-            {brandLayout: 'masterBrand'},
-        );
-        expect(payload.navigation.some((item) => item.text === 'Live hub')).toBe(true);
-        expect(resolveSiteHeaderNavigation).toHaveBeenCalled();
-    });
+    it('returns navError when generated fetch fails', async () => {
+        vi.mocked(fetchGeneratedSiteNavigation).mockResolvedValueOnce({
+            ok: false,
+            errorMessage: 'Main navigation: HTTP 404 from https://example.com',
+        });
 
-    it('enriches lineage children when mega menu and metadata field key are set', async () => {
-        await resolveNavbarPayload(
-            {env: productionEnv},
-            {
-                brandLayout: 'masterBrand',
-                navigation: {
-                    layout: 'megaMenu',
-                    descriptionMetadataFieldKey: 'page-lead',
-                },
-            },
-        );
+        const payload = await resolveNavbarPayload({env: {}}, {
+            brandLayout: 'masterBrand',
+            siteRootAssetId: navUri,
+        });
 
-        expect(enrichSectionNavigationChildDescriptions).toHaveBeenCalledWith(
-            [lineageHub],
-            expect.objectContaining({
-                metadataFieldKey: 'page-lead',
-            }),
-        );
-    });
-
-    it('skips metadata enrichment for simple list layout', async () => {
-        await resolveNavbarPayload(
-            {env: productionEnv},
-            {
-                brandLayout: 'masterBrand',
-                navigation: {layout: 'simpleList'},
-            },
-        );
-
-        expect(enrichSectionNavigationChildDescriptions).not.toHaveBeenCalled();
+        expect(payload.navigation).toHaveLength(0);
+        expect(payload.navError).toContain('HTTP 404');
     });
 });

@@ -34,6 +34,16 @@ describe('renderPrimaryNavbar', () => {
         expect(html).toContain('<p>');
     });
 
+    it('renders hidden cmp error when navigation is empty', () => {
+        const html = renderPrimaryNavbar({
+            navigation: [],
+            navError: 'Main navigation: HTTP 500 from https://example.com',
+        });
+        expect(html).toContain('data-cmp-error');
+        expect(html).toContain('class="d-none"');
+        expect(html).toContain('HTTP 500');
+    });
+
     it('omits child paragraph when description is empty', () => {
         const navigation: NavbarNavigationItem[] = [
             {

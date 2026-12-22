@@ -11,7 +11,7 @@ import {html} from '../../utils/html.js';
 import {resolveCtxAssetId} from '../../utils/matrix/pageUrl/index.js';
 import {fetchSiteLineage} from '../../utils/matrix/siteLineage/fetchSiteLineage.js';
 import type {DxpComponentInfo} from '../../utils/matrix/siteLineage/types.js';
-import {isLocalDevRuntime} from '../header/lib/localDevRuntime.js';
+import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 import previewTitle from './preview-title.json';
 
 /**

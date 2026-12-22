@@ -37,8 +37,3 @@ export interface NavbarNavigationItem {
     dropdownOptions?: NavbarDropdownOptions;
     navigationItems?: NavbarChildItem[];
 }
-
-export interface LocalHeaderData {
-    metadata: NavbarMetadata;
-    navigation: NavbarNavigationItem[];
-}

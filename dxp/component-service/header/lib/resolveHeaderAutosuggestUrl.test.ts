@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import * as localDevRuntime from './localDevRuntime.js';
+import * as localDevRuntime from '../../../utils/matrix/localDevRuntime.js';
 import {resolveHeaderAutosuggestUrl} from './resolveHeaderAutosuggestUrl.js';
 
 describe('resolveHeaderAutosuggestUrl', () => {

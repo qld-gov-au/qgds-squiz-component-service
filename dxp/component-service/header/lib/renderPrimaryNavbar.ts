@@ -157,6 +157,11 @@ const DEFAULT_METADATA: NavbarMetadata = {
     navbarBrandName: 'Menu',
 };
 
+function renderNavErrorPre(message: string | undefined): string {
+    const text = message?.trim() || 'Main navigation unavailable';
+    return html`<pre data-cmp-error class="d-none" hidden>${xssSafeContent(text)}</pre>`;
+}
+
 /** Primary site navigation markup (parity with `navbar.hbs`). */
 export function renderPrimaryNavbar(options: RenderPrimaryNavbarOptions = {}): string {
     const metadata = {...DEFAULT_METADATA, ...options.metadata};
@@ -165,6 +170,9 @@ export function renderPrimaryNavbar(options: RenderPrimaryNavbarOptions = {}): s
     const navId = options.navigationId?.trim() || 'main-nav';
 
     if (!Array.isArray(navigation) || navigation.length === 0) {
+        if (options.navError?.trim()) {
+            return renderNavErrorPre(options.navError);
+        }
         return '';
     }
 
