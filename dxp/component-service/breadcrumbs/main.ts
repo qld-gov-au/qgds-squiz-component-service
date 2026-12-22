@@ -9,7 +9,7 @@ import {html} from '../../utils/html.js';
 import {resolveCtxAssetId, resolveCtxPageUrl} from '../../utils/matrix/pageUrl/index.js';
 import {resolveBreadcrumbs} from '../../utils/matrix/siteLineage/resolveBreadcrumbs.js';
 import type {BreadcrumbItem, DxpComponentInfo} from '../../utils/matrix/siteLineage/types.js';
-import {isLocalDevRuntime} from '../header/lib/localDevRuntime.js';
+import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 import previewTrail from './preview-trail.json';
 import type {BreadcrumbsInput} from './types.js';
 

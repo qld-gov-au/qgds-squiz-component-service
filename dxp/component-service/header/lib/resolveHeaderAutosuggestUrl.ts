@@ -1,5 +1,5 @@
 import type {DxpComponentInfo} from '../../../utils/matrix/siteLineage/types.js';
-import {isLocalDevRuntime} from './localDevRuntime.js';
+import {isLocalDevRuntime} from '../../../utils/matrix/localDevRuntime.js';
 import type {HeaderSiteSearch} from './types.js';
 
 function readComponentEnvString(info?: DxpComponentInfo, key?: string): string {

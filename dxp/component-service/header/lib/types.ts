@@ -29,7 +29,6 @@ export interface HeaderPreHeader {
 export type SecondaryLockupType = 'text' | 'image';
 
 export interface HeaderMainContent {
-    palette?: 'dark' | 'default' | 'dark-alt';
     url?: SquizLink;
     /** Sub-brand only: text (site title) or image (secondary logo). */
     secondaryLockupType?: SecondaryLockupType;
@@ -59,16 +58,9 @@ export type BrandLayout = 'masterBrand' | 'subBrand' | 'coBrand' | 'endorsedBran
 
 export type NavigationLayout = 'simpleList' | 'megaMenu';
 
-/** Manifest `navigation` — lineage primary nav layout and metadata field. */
+/** Manifest `navigation` — primary nav layout options. */
 export interface HeaderNavigationConfig {
     layout?: NavigationLayout;
-    /**
-     * metadata_values key on child page assets (e.g. `page-lead`).
-     * From AMAPI/Content API on the page asset, not a metadata-field asset id.
-     */
-    descriptionMetadataFieldKey?: string;
-    /** @internal Legacy manifest key; use descriptionMetadataFieldKey. */
-    descriptionMetadataFieldAssetId?: string;
 }
 
 export interface HeaderInput {
@@ -79,7 +71,7 @@ export interface HeaderInput {
     previewNavigation?: NavbarNavigationItem[];
     /** Preview / Vitest fixtures only — pairs with `previewNavigation`. */
     navbarMetadata?: NavbarMetadata;
-    /** Matrix site root asset ID for primary nav lineage (overrides component-set env). */
+    /** Site root Matrix asset (`matrix-asset-uri` or legacy numeric id) for generate-site-navigation nav. */
     siteRootAssetId?: string;
     hasDeliveringForQLDLogo?: boolean;
     preHeader?: HeaderPreHeader;
@@ -103,4 +95,6 @@ export interface RenderPrimaryNavbarOptions {
     editMode?: boolean;
     /** Overrides default `main-nav` when set in manifest advanced options. */
     navigationId?: string;
+    /** Shown in a hidden `<pre data-cmp-error>` when nav is empty. */
+    navError?: string;
 }

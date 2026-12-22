@@ -1,32 +1,29 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
-vi.mock('../../utils/matrix/siteLineage/index', () => ({
-    resolveHeaderHomeUrl: vi.fn(() => '/'),
-    resolveSiteHeaderNavigation: vi.fn().mockResolvedValue([]),
+vi.mock('./lib/fetchGeneratedSiteNavigation', () => ({
+    hasSiteRootAssetId: (value: unknown) => typeof value === 'string' && value.trim() !== '',
+    fetchGeneratedSiteNavigation: vi.fn(),
 }));
 
-import {resolveSiteHeaderNavigation} from '../../utils/matrix/siteLineage/index';
+vi.mock('../../utils/matrix/siteLineage/index', () => ({
+    resolveHeaderHomeUrl: vi.fn(() => '/'),
+}));
+
+import {fetchGeneratedSiteNavigation} from './lib/fetchGeneratedSiteNavigation';
 import HeaderComponent from './main';
 import masterBrandData from './example.data.json';
 import {HeaderInput} from './lib/types';
 
-const productionLineageEnv = {
-    API_IDENTIFIER: 'apiIdentifierName',
-    BASE_DOMAIN: 'https://example.com',
-    BASE_PATH: '/site',
-    MX_API: 'https://api.example.com',
-    BEARER_AUTH: 'bearer',
-};
-
-const devUiFns = {
-    resolveUri: (uri: string) => uri,
-    resolveMatrixAssetById: async () => null,
-};
+const navUri = 'matrix-asset://apiIdentifier/45049';
 
 describe('Header main (production nav)', () => {
     beforeEach(() => {
-        vi.mocked(resolveSiteHeaderNavigation).mockClear();
-        vi.mocked(resolveSiteHeaderNavigation).mockResolvedValue([]);
+        vi.mocked(fetchGeneratedSiteNavigation).mockReset();
+        vi.mocked(fetchGeneratedSiteNavigation).mockResolvedValue({
+            ok: true,
+            items: [],
+            assetUrl: 'https://example.com/site',
+        });
     });
 
     it('renders preview primary nav from fixture when matrix info is omitted', async () => {
@@ -34,20 +31,19 @@ describe('Header main (production nav)', () => {
 
         expect(rendered).toContain('id="main-nav"');
         expect(rendered).toContain('Simple list');
-        expect(resolveSiteHeaderNavigation).not.toHaveBeenCalled();
+        expect(fetchGeneratedSiteNavigation).not.toHaveBeenCalled();
     });
 
-    it('renders Home-only primary nav when lineage hubs are empty', async () => {
-        const rendered = await HeaderComponent.main(masterBrandData as HeaderInput, {
-            env: productionLineageEnv,
-        });
+    it('renders silent error when navigation asset is unset and preview is absent', async () => {
+        const rendered = await HeaderComponent.main(
+            {
+                brandLayout: 'masterBrand',
+            },
+            {env: {BASE_DOMAIN: 'https://example.com'}},
+        );
 
-        expect(rendered).toContain('role="banner"');
-        expect(rendered).toContain('qld-header-pre-header dark');
-        expect(rendered).toContain('www.qld.gov.au');
-        expect(rendered).toContain('id="main-nav"');
-        expect(rendered).toContain('qld-icon-home');
-        expect(rendered).not.toContain('Simple list');
+        expect(rendered).toContain('data-cmp-error');
+        expect(rendered).toContain('site root asset is not configured');
     });
 
     it('renders author preHeader.globalLink without preview fixture spread', async () => {
@@ -70,8 +66,6 @@ describe('Header main (production nav)', () => {
                     API_IDENTIFIER: 'token',
                     BASE_DOMAIN: 'https://example.com',
                     BASE_PATH: '/site',
-                    MX_API: 'https://api.example.com',
-                    BEARER_AUTH: 'bearer',
                 },
             },
         );
@@ -81,49 +75,43 @@ describe('Header main (production nav)', () => {
         expect(rendered).not.toContain('www.qld.gov.au');
     });
 
-    it('renders lineage primary nav when Content API env is configured', async () => {
-        vi.mocked(resolveSiteHeaderNavigation).mockResolvedValueOnce([
-            {
-                id: '470',
-                title: 'Alerts and Restrictions',
-                url: '/alerts-and-restrictions',
-                assetType: 'page_content',
-                children: [],
-            },
-        ]);
-
-        const rendered = await HeaderComponent.main(masterBrandData as HeaderInput, {
-            env: productionLineageEnv,
+    it('renders generated primary nav when navigation asset is configured', async () => {
+        vi.mocked(fetchGeneratedSiteNavigation).mockResolvedValueOnce({
+            ok: true,
+            items: [
+                {
+                    id: '470',
+                    title: 'Alerts and Restrictions',
+                    url: '/alerts-and-restrictions',
+                    children: [],
+                },
+            ],
+            assetUrl: 'https://example.com/site',
         });
 
-        expect(resolveSiteHeaderNavigation).toHaveBeenCalled();
+        const rendered = await HeaderComponent.main(
+            {
+                ...masterBrandData,
+                siteRootAssetId: navUri,
+            } as HeaderInput,
+            {env: {BASE_DOMAIN: 'https://example.com'}},
+        );
+
+        expect(fetchGeneratedSiteNavigation).toHaveBeenCalled();
         expect(rendered).toContain('Alerts and Restrictions');
         expect(rendered).not.toContain('Simple list');
     });
 
-    it('renders lineage primary nav via AMAPI on info.env (dev-ui fns)', async () => {
-        vi.mocked(resolveSiteHeaderNavigation).mockResolvedValueOnce([
+    it('renders Home-only primary nav when generated hubs are empty', async () => {
+        const rendered = await HeaderComponent.main(
             {
-                id: '470',
-                title: 'Arts programs',
-                url: '/programs',
-                assetType: 'page_content',
-                children: [],
-            },
-        ]);
+                brandLayout: 'masterBrand',
+                siteRootAssetId: navUri,
+            } as HeaderInput,
+            {env: {BASE_DOMAIN: 'https://example.com'}},
+        );
 
-        const rendered = await HeaderComponent.main(masterBrandData as HeaderInput, {
-            env: {
-                AMAPI_TOKEN: 'dev-token',
-                BASE_DOMAIN: 'https://www.arts.qld.gov.au',
-                MX_API: 'http://localhost:4000/__api',
-            },
-            fns: devUiFns,
-            ctx: {assetId: '', url: ''},
-        });
-
-        expect(resolveSiteHeaderNavigation).toHaveBeenCalled();
-        expect(rendered).toContain('Arts programs');
-        expect(rendered).not.toContain('Simple list');
+        expect(rendered).toContain('role="banner"');
+        expect(rendered).toContain('qld-icon-home');
     });
 });

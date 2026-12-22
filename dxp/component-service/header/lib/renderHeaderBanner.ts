@@ -17,7 +17,7 @@ export function renderHeaderBanner({input, editMode, info}: RenderHeaderBannerOp
     const mainUrl = brandLink ? squizLinkHref(brandLink, '') : '';
     const brandLinkTarget = brandLink?.target?.trim();
     const brandLayout = resolveBrandLayout(input);
-    const mainClass = resolveMainPaletteClass(brandLayout, mainContent.palette);
+    const mainClass = resolveMainPaletteClass(brandLayout);
     const showSearch = shouldShowSiteSearch(siteSearch);
     const searchResultsUrl = resolveSearchResultsUrl(siteSearch);
     const autosuggestUrl = resolveHeaderAutosuggestUrl(siteSearch, info);

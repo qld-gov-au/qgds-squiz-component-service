@@ -27,7 +27,7 @@ export function resolvePreHeaderPaletteClass(brandLayout: BrandLayout | null): H
 }
 
 /** Main banner palette is fixed per brand layout (not editor-configurable). */
-export function resolveMainPaletteClass(brandLayout: BrandLayout | null, _palette?: string): HeaderPalette {
+export function resolveMainPaletteClass(brandLayout: BrandLayout | null): HeaderPalette {
     if (!brandLayout) {
         return 'default';
     }

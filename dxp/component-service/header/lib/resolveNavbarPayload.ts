@@ -1,12 +1,10 @@
-import {resolveLineageContentApiFetchImpl} from '../../../utils/matrix/contentApiLocalProxy/resolveLineageContentApiFetchImpl';
 import {resolveCtxPageUrl} from '../../../utils/matrix/pageUrl/index';
-import {enrichSectionNavigationChildDescriptions, resolveHeaderHomeUrl, resolveSiteHeaderNavigation} from '../../../utils/matrix/siteLineage/index';
-import {canResolveLineageNavigation} from './canResolveLineageNavigation';
+import {resolveHeaderHomeUrl} from '../../../utils/matrix/siteLineage/index';
+import {fetchGeneratedSiteNavigation, hasSiteRootAssetId} from './fetchGeneratedSiteNavigation';
 import {lineageToNavbar} from './lineageToNavbar';
-import {resolveDescriptionMetadataFieldKey, resolveNavigationLayout} from './resolveHeaderNavigationConfig';
-import {isLocalDevRuntime} from './localDevRuntime';
+import {resolveNavigationLayout} from './resolveHeaderNavigationConfig';
+import {isLocalDevRuntime} from '../../../utils/matrix/localDevRuntime.js';
 import {resolvePreviewNavigationFromInput} from './resolvePreviewNavigationFromInput';
-import {ensureLocalProjectEnvLoaded} from '../../../utils/loadProjectEnvFile';
 import type {DxpComponentInfo} from '../../../utils/matrix/siteLineage/types';
 import type {NavbarMetadata, NavbarNavigationItem} from './navbarTypes';
 import type {HeaderInput} from './types';
@@ -14,6 +12,7 @@ import type {HeaderInput} from './types';
 export interface ResolvedNavbarPayload {
     navigation: NavbarNavigationItem[];
     metadata: NavbarMetadata;
+    navError?: string;
 }
 
 const DEFAULT_METADATA: NavbarMetadata = {
@@ -22,34 +21,32 @@ const DEFAULT_METADATA: NavbarMetadata = {
     navbarBrandName: 'Menu',
 };
 
-function resolveLineageFetchImpl(info?: DxpComponentInfo): typeof fetch | undefined {
-    return resolveLineageContentApiFetchImpl(info);
+/** Manifest preview JSON on `dev:dxp` — use fixture `previewNavigation`, not live fetch. */
+function shouldUseManifestPreviewNavigation(info?: DxpComponentInfo, input?: HeaderInput): boolean {
+    if (!isLocalDevRuntime(info)) {
+        return false;
+    }
+    return Boolean(resolvePreviewNavigationFromInput(input));
 }
 
-async function resolveLineageNavbarPayload(info?: DxpComponentInfo, input?: HeaderInput): Promise<ResolvedNavbarPayload> {
-    const fetchImpl = resolveLineageFetchImpl(info);
+async function resolveGeneratedNavbarPayload(info?: DxpComponentInfo, input?: HeaderInput): Promise<ResolvedNavbarPayload> {
     const siteRootAssetId = input?.siteRootAssetId?.trim() || undefined;
+    const fetched = await fetchGeneratedSiteNavigation(siteRootAssetId, info);
 
-    let sectionNavigation = await resolveSiteHeaderNavigation(info, {
-        fetchImpl,
-        siteRootAssetId,
-    });
-
-    const navigationLayout = resolveNavigationLayout(input);
-    const metadataFieldKey = resolveDescriptionMetadataFieldKey(input);
-
-    if (navigationLayout === 'megaMenu' && metadataFieldKey && typeof fetchImpl === 'function') {
-        sectionNavigation = await enrichSectionNavigationChildDescriptions(sectionNavigation, {
-            metadataFieldKey,
-            info,
-            fetchImpl,
-        });
+    if (!fetched.ok) {
+        return {
+            navigation: [],
+            metadata: DEFAULT_METADATA,
+            navError: fetched.errorMessage,
+        };
     }
 
+    const navigationLayout = resolveNavigationLayout(input);
     const currentPageUrl = resolveCtxPageUrl(info);
-    const navigation = lineageToNavbar(sectionNavigation, {
+    const homeUrl = resolveHeaderHomeUrl(info) || fetched.assetUrl;
+    const navigation = lineageToNavbar(fetched.items, {
         currentPageUrl,
-        homeUrl: resolveHeaderHomeUrl(info),
+        homeUrl,
         navigationLayout,
     });
 
@@ -59,21 +56,11 @@ async function resolveLineageNavbarPayload(info?: DxpComponentInfo, input?: Head
     };
 }
 
-/** Manifest preview JSON on `dev:dxp` — use fixture `previewNavigation`, not AMAPI/lineage. */
-function shouldUseManifestPreviewNavigation(info?: DxpComponentInfo, input?: HeaderInput): boolean {
-    if (!isLocalDevRuntime(info)) {
-        return false;
-    }
-    return Boolean(resolvePreviewNavigationFromInput(input));
-}
-
 /**
  * Primary nav: local manifest previews use fixture `previewNavigation` on `input`.
- * Otherwise Matrix lineage when env allows, then preview fields, then empty nav.
+ * Otherwise fetch generate-site-navigation from the navigation asset, then preview fields, then empty nav.
  */
 export async function resolveNavbarPayload(info?: DxpComponentInfo, input?: HeaderInput): Promise<ResolvedNavbarPayload> {
-    ensureLocalProjectEnvLoaded(info);
-
     const preview = resolvePreviewNavigationFromInput(input);
     if (preview && shouldUseManifestPreviewNavigation(info, input)) {
         return {
@@ -82,8 +69,8 @@ export async function resolveNavbarPayload(info?: DxpComponentInfo, input?: Head
         };
     }
 
-    if (canResolveLineageNavigation(info)) {
-        return resolveLineageNavbarPayload(info, input);
+    if (hasSiteRootAssetId(input?.siteRootAssetId)) {
+        return resolveGeneratedNavbarPayload(info, input);
     }
 
     if (preview) {
@@ -96,5 +83,6 @@ export async function resolveNavbarPayload(info?: DxpComponentInfo, input?: Head
     return {
         navigation: [],
         metadata: DEFAULT_METADATA,
+        navError: 'Main navigation: site root asset is not configured',
     };
 }
