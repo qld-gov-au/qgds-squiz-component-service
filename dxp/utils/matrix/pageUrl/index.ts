@@ -2,6 +2,7 @@ export {
     normalizePageUrl,
     getBaseUrl,
     resolveMxChildrenAssetsBaseUrl,
+    hasPlacementContext,
     resolveCtxAssetId,
     resolveComponentEnv,
     resolveContentApiAuthHeaders,
