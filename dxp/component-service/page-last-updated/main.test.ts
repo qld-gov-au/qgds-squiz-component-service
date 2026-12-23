@@ -6,11 +6,12 @@ const CURRENT_ASSET_ID = '472';
 
 const matrixEnv = {
     API_IDENTIFIER: 'test-identifier',
-    BASE_DOMAIN: 'https://example.test',
     BASE_PATH: '/matrix',
     MX_API: 'https://matrix.example.test/api',
     BEARER_AUTH: 'test-token',
 };
+
+const PLACED_PAGE_URL = 'https://example.test/page';
 
 /** Expected markup for a formatted date. */
 function markup(date: string): string {
@@ -20,7 +21,7 @@ function markup(date: string): string {
 /** Component info for a page the component is placed on. */
 function placed(editor = false): DxpComponentInfo {
     return {
-        ctx: {assetId: CURRENT_ASSET_ID, ...(editor ? {editor: true} : {})},
+        ctx: {assetId: CURRENT_ASSET_ID, url: PLACED_PAGE_URL, ...(editor ? {editor: true} : {})},
         env: matrixEnv,
     } as DxpComponentInfo;
 }
