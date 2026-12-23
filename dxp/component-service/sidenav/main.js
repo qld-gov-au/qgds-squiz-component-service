@@ -10,6 +10,7 @@
 import {html} from '../../utils/html';
 import {xssSafeContent} from '../../utils/xss';
 import {resolveCtxAssetId, resolveCtxPageUrl} from '../../utils/matrix/pageUrl/index.ts';
+import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 import {fetchSiteLineage} from '../../utils/matrix/siteLineage/fetchSiteLineage.ts';
 import {siteLineageToSectionNav} from '../../utils/matrix/siteLineage/siteLineageToSectionNav.ts';
 import previewNavigation from './preview-navigation.json';
@@ -81,14 +82,14 @@ function buildNavModel(section, currentId) {
 
 /**
  * Navigation model for the current page.
- * With no page asset (Storybook, or the editor preview) the fixture tree is used.
+ * With no page asset (Storybook, the editor preview, or local dev with IS_LOCAL) the fixture tree is used.
  * Live output with no page asset has no navigation.
  */
 async function resolveNavModel(componentUtilities, editMode) {
     const assetId = resolveCtxAssetId(componentUtilities);
 
     if (!assetId) {
-        const isPreview = !componentUtilities || editMode;
+        const isPreview = !componentUtilities || editMode || isLocalDevRuntime(componentUtilities);
         return isPreview ? buildNavModel(previewNavigation.section, previewNavigation.currentAssetId) : null;
     }
 

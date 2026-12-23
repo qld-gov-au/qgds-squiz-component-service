@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import SidenavComponent from './main.js';
 import {fetchSiteLineage} from '../../utils/matrix/siteLineage/fetchSiteLineage.ts';
 
@@ -56,6 +56,10 @@ const editOn = (assetId) => ({ctx: {assetId, editor: true}, env: {}});
 beforeEach(() => {
     vi.mocked(fetchSiteLineage).mockReset();
     vi.mocked(fetchSiteLineage).mockResolvedValue(buildLineage());
+});
+
+afterEach(() => {
+    vi.unstubAllEnvs();
 });
 
 describe('Side navigation', () => {
@@ -145,7 +149,23 @@ describe('Side navigation', () => {
         });
 
         it('returns empty output in live mode without a page asset', async () => {
+            vi.stubEnv('IS_LOCAL', '');
             expect(await SidenavComponent.main(input, {env: {}})).toBe('');
+            expect(fetchSiteLineage).not.toHaveBeenCalled();
+        });
+
+        it('uses the preview fixture in local dev (IS_LOCAL) without a page asset', async () => {
+            vi.stubEnv('IS_LOCAL', 'true');
+            const rendered = await SidenavComponent.main(input, {env: {}});
+            expect(rendered).toContain('href="/parent-page">Parent page</a>');
+            expect(rendered).toContain('aria-current="page">Current page</span>');
+            expect(fetchSiteLineage).not.toHaveBeenCalled();
+        });
+
+        it('uses the preview fixture when IS_LOCAL is set on component env', async () => {
+            vi.stubEnv('IS_LOCAL', '');
+            const rendered = await SidenavComponent.main(input, {env: {IS_LOCAL: 'true'}});
+            expect(rendered).toContain('Parent page');
             expect(fetchSiteLineage).not.toHaveBeenCalled();
         });
     });
