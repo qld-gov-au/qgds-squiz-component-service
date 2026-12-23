@@ -1,19 +1,16 @@
 import {resolveLineageContentApiFetchImpl} from '../../../utils/matrix/contentApiLocalProxy/resolveLineageContentApiFetchImpl.js';
-import {resolveContentApiUrlResolutionBase} from '../../../utils/matrix/pageUrl/index.js';
+import {assertContentApiFetchUrl, resolveCtxPageUrl} from '../../../utils/matrix/pageUrl/index.js';
 import {
     buildLineageLinkLookup,
     buildLineageMaps,
-    enrichLineageAssetUrls,
-    fetchLineageAssetById,
-    fetchLineageAssetMetadataBag,
     extractMetadataStringByFieldKey,
     isMenuLinkedChild,
     isNavigableAsset,
-    mergeLineagePayloads,
     resolveAssetName,
     resolveAssetNavigationUrl,
 } from '../../../utils/matrix/siteLineage/index.js';
-import {fetchSectionChildrenTree} from '../../../utils/matrix/siteLineage/fetchSiteLineage.js';
+import {buildSectionChildrenContentApiUrl, buildSiteLineageFetchHeaders} from '../../../utils/matrix/siteLineage/fetchSiteLineage.js';
+import {resolveLineageMetadataBag} from '../../../utils/matrix/siteLineage/lineageMetadataBag.js';
 import type {DxpComponentInfo, NavigationCardItem, SiteLineagePayload} from '../../../utils/matrix/siteLineage/types.js';
 import type {CardListingDisplay} from '../types.js';
 
@@ -33,6 +30,21 @@ function resolveFetch(info: DxpComponentInfo | undefined): typeof fetch {
     }
     // Never pass bare globalThis.fetch: Miniflare throws "Illegal invocation".
     return ((input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init)) as typeof fetch;
+}
+
+/** Content API `base_url` from the page the component is on (`info.ctx.url` origin). */
+export function resolveListingChildrenBaseUrl(info: DxpComponentInfo | undefined): string {
+    const pageUrl = resolveCtxPageUrl(info);
+    if (!pageUrl) {
+        return '';
+    }
+
+    try {
+        const absolute = pageUrl.includes('://') ? pageUrl : `https://placeholder.local${pageUrl.startsWith('/') ? pageUrl : `/${pageUrl}`}`;
+        return new URL(absolute).origin;
+    } catch {
+        return '';
+    }
 }
 
 export function resolveChildCardsFromLineage(rootId: string, lineage: SiteLineagePayload): NavigationCardItem[] {
@@ -58,6 +70,21 @@ export function resolveChildCardsFromLineage(rootId: string, lineage: SiteLineag
     return items;
 }
 
+function attachDescriptionsFromLineage(
+    items: NavigationCardItem[],
+    lineage: SiteLineagePayload,
+    fieldKey: string,
+): NavigationCardItem[] {
+    const assetById = new Map((lineage.assets ?? []).map((asset) => [String(asset.id), asset]));
+
+    return items.map((item) => {
+        const asset = assetById.get(item.id);
+        const metadata = resolveLineageMetadataBag(null, asset);
+        const description = extractMetadataStringByFieldKey(metadata, fieldKey);
+        return description ? {...item, description} : item;
+    });
+}
+
 /**
  * Direct, menu-visible, navigable child pages of `rootId`, in API order.
  * Returns [] when the lookup fails.
@@ -69,54 +96,34 @@ export async function resolveChildCards(rootId: string, info: DxpComponentInfo |
 
     try {
         const fetchImpl = options.fetchImpl ?? resolveFetch(info);
-        const urlResolutionBase = resolveContentApiUrlResolutionBase(info);
+        const urlResolutionBase = resolveListingChildrenBaseUrl(info);
+        const wantsDescription = options.display === 'name-and-description' && Boolean(options.descriptionMetadataFieldKey?.trim());
+        const data = wantsDescription ? 'urls,metadata' : 'urls';
 
-        let lineage: SiteLineagePayload = await fetchSectionChildrenTree(info, rootId, {fetchImpl, urlResolutionBase, maxDepth: 1});
+        const endpoint = buildSectionChildrenContentApiUrl(info, rootId, {
+            urlResolutionBase: urlResolutionBase || undefined,
+            depth: 1,
+            includeAssetTypes: true,
+            data,
+        });
+        const headers = buildSiteLineageFetchHeaders(info, {contentApi: true});
 
-        const hasRoot = (lineage.assets ?? []).some((asset) => String(asset?.id ?? '').trim() === rootId);
-        if (!hasRoot) {
-            const rootAsset = await fetchLineageAssetById(info, rootId, {
-                fetchImpl,
-                urlResolutionBase,
-            });
-            if (rootAsset) {
-                lineage = mergeLineagePayloads({assets: [rootAsset], links: []}, lineage);
-            }
+        assertContentApiFetchUrl(endpoint, 'cards-listing children');
+        const response = await fetchImpl(endpoint, {headers});
+
+        if (!response.ok) {
+            return [];
         }
 
-        lineage = enrichLineageAssetUrls(lineage, {
-            siteRootId: rootId,
-            urlResolutionBase: urlResolutionBase || undefined,
-        });
-
+        const lineage = (await response.json()) as SiteLineagePayload;
         const items = resolveChildCardsFromLineage(rootId, lineage);
-        const wantsDescription = options.display === 'name-and-description' && Boolean(options.descriptionMetadataFieldKey?.trim());
 
         if (!wantsDescription || items.length === 0) {
             return items;
         }
 
-        const fieldKey = options.descriptionMetadataFieldKey!.trim();
-        return await Promise.all(
-            items.map(async (item) => {
-                const description = await fetchDescription(info, item.id, fieldKey, fetchImpl, urlResolutionBase);
-                return description ? {...item, description} : item;
-            }),
-        );
+        return attachDescriptionsFromLineage(items, lineage, options.descriptionMetadataFieldKey!.trim());
     } catch {
         return [];
-    }
-}
-
-/** A failed metadata fetch leaves the description empty and keeps the card. */
-async function fetchDescription(info: DxpComponentInfo | undefined, assetId: string, fieldKey: string, fetchImpl: typeof fetch, urlResolutionBase: string): Promise<string> {
-    try {
-        const metadata = await fetchLineageAssetMetadataBag(info, assetId, {
-            fetchImpl,
-            urlResolutionBase,
-        });
-        return extractMetadataStringByFieldKey(metadata, fieldKey);
-    } catch {
-        return '';
     }
 }

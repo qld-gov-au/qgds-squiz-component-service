@@ -4,13 +4,34 @@
     "title": "Explore the design system"
   },
   "listing": {
-    "source": "custom",
-    "rootNode": "matrix-asset://tgh1-web/465"
+    "source": "current"
   },
   "settings": {
     "columns": "2",
     "variant": "default",
     "display": "name",
     "isEqualHeight": true
-  }
+  },
+  "previewChildren": [
+    {
+      "id": "preview-get-started",
+      "title": "Get started",
+      "url": "/get-started"
+    },
+    {
+      "id": "preview-components",
+      "title": "Components",
+      "url": "/components"
+    },
+    {
+      "id": "preview-styles",
+      "title": "Styles",
+      "url": "/styles"
+    },
+    {
+      "id": "preview-content",
+      "title": "Content",
+      "url": "/content"
+    }
+  ]
 }

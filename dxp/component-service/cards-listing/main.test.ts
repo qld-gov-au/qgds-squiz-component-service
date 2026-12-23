@@ -302,13 +302,32 @@ describe('Cards Listing', () => {
     });
 
     describe('preview data and manifest', () => {
-        it('renders the preview as a list of child pages from the lookup', async () => {
-            mockedChildren.mockResolvedValue([child('Get started', {url: '/get-started'}), child('Components', {url: '/components'})]);
+        it('renders manifest preview children in local dev without the child lookup', async () => {
+            const rendered = await CardListing.main(previewData as CardListingInput, {env: {IS_LOCAL: 'true'}});
 
-            const rendered = await CardListing.main(previewData as CardListingInput);
-
+            expect(mockedChildren).not.toHaveBeenCalled();
             expect(rendered).toContain('Explore the design system');
-            expect(rendered.match(/<li[\s>]/g)).toHaveLength(2);
+            expect(rendered).toContain('Get started');
+            expect(rendered).toContain('Components');
+            expect(rendered.match(/<li[\s>]/g)).toHaveLength(4);
+        });
+
+        it('falls back to previewChildren when not local and the lookup finds nothing', async () => {
+            mockedChildren.mockResolvedValue([]);
+
+            const rendered = await CardListing.main(previewData as CardListingInput, {env: {IS_LOCAL: 'false'}});
+
+            expect(rendered).toContain('Get started');
+            expect(rendered.match(/<li[\s>]/g)).toHaveLength(4);
+        });
+
+        it('uses the child lookup when not in local dev even with previewChildren', async () => {
+            mockedChildren.mockResolvedValue([child('Live page', {url: '/live'})]);
+
+            const rendered = await CardListing.main(previewData as CardListingInput, {env: {IS_LOCAL: 'false'}});
+
+            expect(mockedChildren).toHaveBeenCalled();
+            expect(rendered).toContain('Live page');
         });
 
         it('uses only settings, intro and listing fields that the manifest declares', () => {

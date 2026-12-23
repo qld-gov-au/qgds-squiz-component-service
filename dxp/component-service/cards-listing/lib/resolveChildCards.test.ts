@@ -12,6 +12,9 @@ const info: DxpComponentInfo = {
         MX_API: 'https://fixture.test/__api',
         BEARER_AUTH: 'token',
     },
+    ctx: {
+        url: 'https://fixture.test/qgds-cs/some-page',
+    },
 };
 
 const ROOT = '100';
@@ -46,6 +49,7 @@ const childrenPayload = {
         {parent_asset_id: ROOT, child_asset_id: '203', link_type: 2},
         {parent_asset_id: ROOT, child_asset_id: '204', link_type: 1},
         {parent_asset_id: ROOT, child_asset_id: '205', link_type: 1},
+        {parent_asset_id: ROOT, child_asset_id: '206', link_type: 1},
     ],
     assets: [
         {
@@ -83,20 +87,17 @@ const childrenPayload = {
             url: '/archived',
             status: {code: 'archived'},
         },
+        {
+            id: '206',
+            type: 'page_content',
+            name: 'No URL page',
+            status: {code: 'live'},
+        },
     ],
-};
-
-const rootPayload = {
-    id: ROOT,
-    type: 'page_content',
-    name: 'Root',
-    url: '/root',
-    status: {code: 'live'},
 };
 
 const routesFor = (extra: Record<string, Route> = {}) => ({
     [`/assets/${ROOT}/children`]: {body: childrenPayload},
-    [`/assets/${ROOT}?`]: {body: rootPayload},
     ...extra,
 });
 
@@ -127,7 +128,6 @@ describe('resolveChildCards', () => {
                     ],
                 },
             },
-            [`/assets/${ROOT}?`]: {body: rootPayload},
         });
 
         const items = await resolveChildCards(ROOT, info, {fetchImpl});
@@ -153,7 +153,7 @@ describe('resolveChildCards', () => {
         });
     });
 
-    it('excludes hidden links, non-navigable types and archived pages', async () => {
+    it('excludes hidden links, non-navigable types, archived pages and children without a URL', async () => {
         const fetchImpl = stubFetch(routesFor());
 
         const items = await resolveChildCards(ROOT, info, {fetchImpl});
@@ -162,27 +162,22 @@ describe('resolveChildCards', () => {
         expect(ids).not.toContain('203'); // hidden link
         expect(ids).not.toContain('204'); // image, not a navigable type
         expect(ids).not.toContain('205'); // archived
+        expect(ids).not.toContain('206'); // no url from API
     });
 
-    it('requests only the direct children of the root', async () => {
+    it('makes one children request with data=urls and base_url from ctx.url origin', async () => {
         const fetchImpl = stubFetch(routesFor());
 
         await resolveChildCards(ROOT, info, {fetchImpl});
 
-        const urls = fetchImpl.mock.calls.map(([input]) => String(input));
-        const childUrl = urls.find((url) => url.includes('/children'));
+        expect(fetchImpl).toHaveBeenCalledTimes(1);
+        const childUrl = String(fetchImpl.mock.calls[0][0]);
         expect(childUrl).toContain('depth=1');
         expect(childUrl).toContain(`/assets/${ROOT}/children`);
-        expect(urls.every((url) => url.startsWith('https://fixture.test/'))).toBe(true);
-    });
-
-    it('fetches the root asset when the children payload does not include it', async () => {
-        const fetchImpl = stubFetch(routesFor());
-
-        await resolveChildCards(ROOT, info, {fetchImpl});
-
-        const urls = fetchImpl.mock.calls.map(([input]) => String(input));
-        expect(urls.some((url) => url.includes(`/assets/${ROOT}?`))).toBe(true);
+        expect(childUrl).toContain('data=urls');
+        expect(childUrl).not.toContain('metadata');
+        expect(childUrl).toContain('base_url=https%3A%2F%2Ffixture.test');
+        expect(childUrl.startsWith('https://fixture.test/__api')).toBe(true);
     });
 
     it('returns empty when the root has no child pages', async () => {
@@ -190,7 +185,6 @@ describe('resolveChildCards', () => {
             [`/assets/${ROOT}/children`]: {
                 body: {links: [], assets: []},
             },
-            [`/assets/${ROOT}?`]: {body: rootPayload},
         });
 
         const items = await resolveChildCards(ROOT, info, {fetchImpl});
@@ -201,7 +195,6 @@ describe('resolveChildCards', () => {
     it('returns empty when the children request fails', async () => {
         const fetchImpl = stubFetch({
             [`/assets/${ROOT}/children`]: {status: 500, body: {}},
-            [`/assets/${ROOT}?`]: {body: rootPayload},
         });
 
         const items = await resolveChildCards(ROOT, info, {fetchImpl});
@@ -227,36 +220,38 @@ describe('resolveChildCards', () => {
             descriptionMetadataFieldKey: 'page-lead',
         });
 
-        const urls = fetchImpl.mock.calls.map(([input]) => String(input));
-        expect(urls.some((url) => url.includes('data=metadata'))).toBe(false);
+        const childUrl = String(fetchImpl.mock.calls[0][0]);
+        expect(childUrl).not.toContain('metadata');
         expect(items.every((item) => item.description === undefined)).toBe(true);
     });
 
-    it('reads the description from the configured metadata key', async () => {
-        // The metadata request is `/assets/<id>?base_url=...&data=metadata`, so
-        // the route keys match on the id and the `data=metadata` query.
+    it('requests urls and metadata in one call for name-and-description', async () => {
         const fetchImpl = stubFetch({
-            ...routesFor(),
-            '/assets/201?base_url=https%3A%2F%2Ffixture.test&data=metadata': {
+            [`/assets/${ROOT}/children`]: {
                 body: {
-                    id: '201',
-                    type: 'page_content',
-                    name: 'First page',
-                    url: '/first',
-                    metadata: {
-                        'page-lead': {value: 'Lead text for first'},
-                    },
-                },
-            },
-            '/assets/202?base_url=https%3A%2F%2Ffixture.test&data=metadata': {
-                body: {
-                    id: '202',
-                    type: 'page_content',
-                    name: 'Second page',
-                    url: '/second',
-                    metadata: {
-                        other: 'not the lead',
-                    },
+                    ...childrenPayload,
+                    assets: [
+                        {
+                            id: '201',
+                            type: 'page_content',
+                            name: 'First page',
+                            url: '/first',
+                            status: {code: 'live'},
+                            metadata: {
+                                'page-lead': {value: 'Lead text for first'},
+                            },
+                        },
+                        {
+                            id: '202',
+                            type: 'page_content',
+                            name: 'Second page',
+                            url: '/second',
+                            status: {code: 'live'},
+                            metadata: {
+                                other: 'not the lead',
+                            },
+                        },
+                    ],
                 },
             },
         });
@@ -267,19 +262,37 @@ describe('resolveChildCards', () => {
             descriptionMetadataFieldKey: 'page-lead',
         });
 
+        expect(fetchImpl).toHaveBeenCalledTimes(1);
+        const childUrl = String(fetchImpl.mock.calls[0][0]);
+        expect(childUrl).toContain('data=urls%2Cmetadata');
+
         expect(items.find((item) => item.id === '201')?.description).toBe('Lead text for first');
         expect(items.find((item) => item.id === '202')?.description).toBeUndefined();
     });
 
-    it('keeps the card without a description when the metadata request fails', async () => {
+    it('keeps the card without a description when metadata is missing on the child', async () => {
         const fetchImpl = stubFetch({
-            ...routesFor(),
-            '/assets/201?base_url=https%3A%2F%2Ffixture.test&data=metadata': {
-                status: 500,
-                body: {},
-            },
-            '/assets/202?base_url=https%3A%2F%2Ffixture.test&data=metadata': {
-                body: {id: '202', metadata: {'page-lead': 'Second lead'}},
+            [`/assets/${ROOT}/children`]: {
+                body: {
+                    links: childrenPayload.links.filter((link) => ['201', '202'].includes(String(link.child_asset_id))),
+                    assets: [
+                        {
+                            id: '201',
+                            type: 'page_content',
+                            name: 'First page',
+                            url: '/first',
+                            status: {code: 'live'},
+                        },
+                        {
+                            id: '202',
+                            type: 'page_content',
+                            name: 'Second page',
+                            url: '/second',
+                            status: {code: 'live'},
+                            metadata: {'page-lead': 'Second lead'},
+                        },
+                    ],
+                },
             },
         });
 
@@ -294,7 +307,7 @@ describe('resolveChildCards', () => {
         expect(items[1].description).toBe('Second lead');
     });
 
-    it('does not fetch metadata when no key is set', async () => {
+    it('does not request metadata when no key is set', async () => {
         const fetchImpl = stubFetch(routesFor());
 
         await resolveChildCards(ROOT, info, {
@@ -303,7 +316,7 @@ describe('resolveChildCards', () => {
             descriptionMetadataFieldKey: '  ',
         });
 
-        const urls = fetchImpl.mock.calls.map(([input]) => String(input));
-        expect(urls.some((url) => url.includes('data=metadata'))).toBe(false);
+        const childUrl = String(fetchImpl.mock.calls[0][0]);
+        expect(childUrl).not.toContain('metadata');
     });
 });

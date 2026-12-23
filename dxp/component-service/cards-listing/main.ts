@@ -13,8 +13,10 @@ import {xssSafeContent} from '../../utils/xss.js';
 import type {DxpComponentCtx} from '../../types/dxp.js';
 import type {DxpComponentInfo} from '../../utils/matrix/siteLineage/types.js';
 import type {CardListingInput, CardListingIntro, ColumnCount, HeadingTag} from './types.js';
+import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 import {resolveListingRootId} from './lib/resolveListingRootId.js';
 import {resolveChildCards} from './lib/resolveChildCards.js';
+import {resolvePreviewChildrenFromInput} from './lib/resolvePreviewChildrenFromInput.js';
 import {renderListingCard} from './lib/renderListingCard.js';
 
 const HEADING_TAGS: readonly HeadingTag[] = ['h2', 'h3', 'h4', 'h5', 'h6'];
@@ -59,11 +61,21 @@ export default {
     async main(input?: CardListingInput | null, componentUtilities?: DxpComponentInfo) {
         const {intro, listing, settings} = input ?? {};
 
-        const rootId = resolveListingRootId(listing, componentUtilities);
-        const children = await resolveChildCards(rootId, componentUtilities, {
-            display: settings?.display ?? 'name',
-            descriptionMetadataFieldKey: settings?.descriptionMetadataFieldKey,
-        });
+        // Manifest preview fixtures: used on local dev, or as a fallback when the live lookup
+        // finds nothing (the preview has no placement). Live pages never carry `previewChildren`.
+        const previewChildren = resolvePreviewChildrenFromInput(input);
+        let children = previewChildren && isLocalDevRuntime(componentUtilities) ? previewChildren : null;
+
+        if (!children) {
+            children = await resolveChildCards(resolveListingRootId(listing, componentUtilities), componentUtilities, {
+                display: settings?.display ?? 'name',
+                descriptionMetadataFieldKey: settings?.descriptionMetadataFieldKey,
+            });
+        }
+
+        if (!children.length && previewChildren) {
+            children = previewChildren;
+        }
 
         if (!children.length) {
             return '';

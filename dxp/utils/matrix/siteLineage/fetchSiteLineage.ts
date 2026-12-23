@@ -161,6 +161,7 @@ export function buildSectionChildrenContentApiUrl(
         urlResolutionBase?: string;
         depth?: number;
         includeAssetTypes?: boolean;
+        data?: string;
     } = {},
 ): string {
     const apiBase = resolveContentApiBase(info);
@@ -180,6 +181,10 @@ export function buildSectionChildrenContentApiUrl(
 
     if (context.urlResolutionBase) {
         params.set('base_url', context.urlResolutionBase);
+    }
+
+    if (context.data?.trim()) {
+        params.set('data', context.data.trim());
     }
 
     return `${apiBase}/assets/${encodeURIComponent(parentAssetId)}/children?${params}`;

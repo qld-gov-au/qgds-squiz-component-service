@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "name": "cards-listing",
   "displayName": "Cards Listing",
   "description": "QGDS Bootstrap 5 - Cards Listing. A list of cards for the child pages of the current page or of a chosen root node.",
@@ -85,6 +85,9 @@
             "title": "Listing source",
             "description": "Choose which pages the cards are built from: the child pages of the page this component is on, or the child pages of a root node you select",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "source": {
                 "type": "string",
@@ -195,6 +198,19 @@
           "inputData": {
             "type": "file",
             "path": "example.data.json"
+          },
+          "wrapper": {
+            "path": "preview.html"
+          }
+        }
+      }
+    },
+    "nameAndDescription": {
+      "functionData": {
+        "main": {
+          "inputData": {
+            "type": "file",
+            "path": "example.description.data.json"
           },
           "wrapper": {
             "path": "preview.html"
