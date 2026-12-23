@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "name": "page-title",
   "displayName": "Page title",
   "namespace": "qgds-bs5",
@@ -15,10 +15,6 @@
   "environment": [
     {
       "name": "API_IDENTIFIER",
-      "required": false
-    },
-    {
-      "name": "BASE_DOMAIN",
       "required": false
     },
     {

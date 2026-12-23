@@ -1,5 +1,3 @@
-> Ported from the QGDS source repo. File paths, `npm run` commands and Storybook references below describe the source repo; in kernel use `npx vitest run dxp/component-service/page-title` and `npm run cmp`. Preview fixtures are `example*.data.json`.
-
 # Page title
 
 Outputs the name of the page the component is placed on, wrapped in an `<h1>`. Nothing else is output: no wrapper, no classes, no CMS fields.
@@ -11,11 +9,23 @@ Intended for content pages where the page name is the main heading, such as the 
 - **Manifest name:** `page-title`
 - **Namespace:** `qgds-bs5`
 - **Entry:** `main.ts` (`mainFunction: "main"`)
-- **Version:** `0.1.0` (bump on deploy-worthy changes)
+- **Version:** `0.1.2`. Bump `manifest.json` `version` on each deploy-worthy change.
 
 ## CMS fields
 
 None. The input object has no properties. The name comes from the page the component is placed on: the Matrix site lineage asset whose id matches `ctx.assetId`. To change the output, rename the page in Matrix.
+
+## Environment
+
+Matrix env keys are listed in `manifest.json` `environment`. Lineage URL resolution uses the page origin from `ctx.url` (not `BASE_DOMAIN`).
+
+| Key | Purpose |
+| ----- | ----- |
+| `API_IDENTIFIER` | Matrix API identifier |
+| `BASE_PATH` | Site base path for URL resolution |
+| `MX_API` | Matrix API base URL |
+| `BEARER_AUTH` | Bearer token for Content API requests |
+| `IS_LOCAL` | When truthy, local dev uses the preview fixture when there is no page asset |
 
 ## Behaviour
 
@@ -46,11 +56,17 @@ The name is escaped as plain text, including quotes. `xssSafeContent` only filte
 
 ## Tests
 
-- **File:** `src/components/bs5/pageTitle/main.test.ts`
-- **Covers:** name output for the placed asset (matched by id), escaping of markup and quotes, trimming, empty output (asset missing, blank name, failed request), editor output when placed, mock output in the editor, local dev and Storybook, and empty output on a live page without placement (no request made).
-- Run: `npx vitest run src/components/bs5/pageTitle`
+- **File:** `main.test.ts`
+- **Covers:** name output for the placed asset (matched by id), lineage base URL from `ctx.url`, escaping of markup and quotes, trimming, empty output (asset missing, blank name, failed request), editor output when placed, mock output in the editor, local dev and Storybook, and empty output on a live page without placement (no request made).
+
+Run:
+
+```bash
+npx vitest run dxp/component-service/page-title
+```
 
 ## Preview
 
 - **Mock data:** `preview-title.json` (`name`).
-- **DXP:** `npm run dev:dxp`, then open `http://localhost:3000/#/c/qgds-bs5/page-title/0.1.0` (field UI) or `http://localhost:5555/dev/render/qgds-bs5__page-title__0.1.0?_previewKey=default` (render).
+- DXP default preview: `example.data.json` and `preview.html` in this folder.
+- **`npm run cmp`:** open the page-title entry for interactive preview.
