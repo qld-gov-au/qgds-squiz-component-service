@@ -105,14 +105,19 @@ export function resolveHeaderHomeUrl(info?: PageUrlComponentInfo): string {
 
     const env = resolveComponentEnv(info);
     const baseDomain = env.BASE_DOMAIN.replace(/\/$/, '');
+    const pageBase = siteBaseUrlFromPageUrl(resolveCtxPageUrl(info)) ?? '';
+    const candidates = [baseDomain, pageBase].filter(Boolean);
+    const devCandidate = candidates.find(isMatrixRebuildDevHost);
 
-    if (!baseDomain || !isMatrixRebuildDevHost(baseDomain)) {
+    if (!devCandidate) {
         return '/';
     }
 
-    const existingMount = mountPathFromBaseUrl(baseDomain);
-    if (existingMount) {
-        return existingMount;
+    for (const candidate of candidates) {
+        const existingMount = mountPathFromBaseUrl(candidate);
+        if (existingMount) {
+            return existingMount;
+        }
     }
 
     const prefix = resolveHeaderNavUrlPrefix(info);

@@ -39,7 +39,7 @@ describe('resolveSiteHeaderNavigation', () => {
                 {
                     id: '465',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/',
                     status: {code: 'live'},
                 },
@@ -140,7 +140,7 @@ describe('resolveSiteHeaderNavigation', () => {
                 {
                     id: '465',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/',
                     status: {code: 'live'},
                 },
@@ -155,7 +155,7 @@ describe('resolveSiteHeaderNavigation', () => {
                     id: '471',
                     type: 'page_content',
                     name: 'Fires Near Me',
-                    url: '/alerts-and-restrictions/fires-near-me',
+                    url: '/alerts-and-restrictions/sample-page',
                     status: {code: 'live'},
                 },
             ],
@@ -177,7 +177,7 @@ describe('resolveSiteHeaderNavigation', () => {
         });
         expect(items[0].children?.[0]).toMatchObject({
             title: 'Fires Near Me',
-            url: '/alerts-and-restrictions/fires-near-me',
+            url: '/alerts-and-restrictions/sample-page',
         });
     });
 
@@ -295,7 +295,7 @@ describe('resolveSiteHeaderNavigation', () => {
                 {
                     id: '465',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/',
                     status: {code: 'live'},
                 },
@@ -328,7 +328,7 @@ describe('resolveSiteHeaderNavigation', () => {
                 {
                     id: '465',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/site-mount',
                     status: {code: 'live'},
                 },

@@ -16,28 +16,28 @@ import {
 
 describe('[normalizePageUrl]', () => {
     it('coerces String object values', () => {
-        const boxed = new String('https://www.rfs.nsw.gov.au/homepage2/_nocache');
-        expect(normalizePageUrl(boxed)).toBe('https://www.rfs.nsw.gov.au/homepage2/_nocache');
+        const boxed = new String('https://www.example.com/homepage2/_nocache');
+        expect(normalizePageUrl(boxed)).toBe('https://www.example.com/homepage2/_nocache');
     });
 
     it('reads href from URL objects', () => {
-        const url = new URL('https://www.rfs.nsw.gov.au/about');
-        expect(normalizePageUrl(url)).toBe('https://www.rfs.nsw.gov.au/about');
+        const url = new URL('https://www.example.com/about');
+        expect(normalizePageUrl(url)).toBe('https://www.example.com/about');
     });
 });
 
 describe('[getBaseUrl]', () => {
     it('returns origin from a valid page URL', () => {
-        expect(getBaseUrl('https://www.rfs.nsw.gov.au/about')).toBe('https://www.rfs.nsw.gov.au');
+        expect(getBaseUrl('https://www.example.com/about')).toBe('https://www.example.com');
     });
 
     it('returns origin from _nocache page paths', () => {
-        expect(getBaseUrl('https://www.rfs.nsw.gov.au/homepage2/_nocache')).toBe('https://www.rfs.nsw.gov.au');
+        expect(getBaseUrl('https://www.example.com/homepage2/_nocache')).toBe('https://www.example.com');
     });
 
     it('returns origin from String object page URLs', () => {
-        const boxed = new String('https://www.rfs.nsw.gov.au/homepage2/_nocache');
-        expect(getBaseUrl(boxed)).toBe('https://www.rfs.nsw.gov.au');
+        const boxed = new String('https://www.example.com/homepage2/_nocache');
+        expect(getBaseUrl(boxed)).toBe('https://www.example.com');
     });
 
     it('falls back to local dev origin when URL is empty', () => {
@@ -53,17 +53,17 @@ describe('[resolveCtxPageUrl]', () => {
     it('reads url from ctx when ctx is an object', () => {
         expect(
             resolveCtxPageUrl({
-                ctx: {url: 'https://www.rfs.nsw.gov.au/homepage2/_nocache'},
+                ctx: {url: 'https://www.example.com/homepage2/_nocache'},
             }),
-        ).toBe('https://www.rfs.nsw.gov.au/homepage2/_nocache');
+        ).toBe('https://www.example.com/homepage2/_nocache');
     });
 
     it('reads url when ctx is a string', () => {
         expect(
             resolveCtxPageUrl({
-                ctx: 'https://www.rfs.nsw.gov.au/homepage2/_nocache',
+                ctx: 'https://www.example.com/homepage2/_nocache',
             }),
-        ).toBe('https://www.rfs.nsw.gov.au/homepage2/_nocache');
+        ).toBe('https://www.example.com/homepage2/_nocache');
     });
 });
 
@@ -94,17 +94,17 @@ describe('[resolveContentApiBase]', () => {
         expect(
             resolveContentApiBase({
                 ctx: {
-                    url: 'https://www.rfs.nsw.gov.au/fire-information/fires-near-me',
+                    url: 'https://www.example.com/fire-information/sample-page',
                 },
                 env: {},
             }),
-        ).toBe('https://www.rfs.nsw.gov.au/__api');
+        ).toBe('https://www.example.com/__api');
     });
 });
 
 describe('[siteBaseUrlFromPageUrl]', () => {
     it('returns origin for production-style site URLs', () => {
-        expect(siteBaseUrlFromPageUrl('https://www.rfs.nsw.gov.au/fire-information/fires-near-me')).toBe('https://www.rfs.nsw.gov.au');
+        expect(siteBaseUrlFromPageUrl('https://www.example.com/fire-information/sample-page')).toBe('https://www.example.com');
     });
 
     it('includes site mount path for Matrix subdirectory sites', () => {
@@ -113,7 +113,21 @@ describe('[siteBaseUrlFromPageUrl]', () => {
 });
 
 describe('[resolveContentApiUrlResolutionBase]', () => {
-    it('prefers BASE_DOMAIN when configured', () => {
+    it('prefers ctx page URL over BASE_DOMAIN when both are set', () => {
+        expect(
+            resolveContentApiUrlResolutionBase({
+                ctx: {
+                    url: 'https://www.example.com/fire-information/sample-page',
+                },
+                env: {
+                    BASE_DOMAIN: 'https://staging-web.matrix.squiz.cloud/site-mount',
+                    MX_API: 'https://matrix.example/__api',
+                },
+            }),
+        ).toBe('https://www.example.com');
+    });
+
+    it('uses BASE_DOMAIN when ctx page URL is absent', () => {
         expect(
             resolveContentApiUrlResolutionBase({
                 env: {
@@ -226,16 +240,16 @@ describe('[resolveComponentEnv]', () => {
                 url: 'https://staging-web.matrix.squiz.cloud/site-mount/alerts-and-restrictions',
             },
             env: {
-                BASE_DOMAIN: 'https://www.rfs.nsw.gov.au',
+                BASE_DOMAIN: 'https://www.example.com',
                 BASE_PATH: '/custom/mx',
-                MX_API: 'https://www.rfs.nsw.gov.au/__api',
+                MX_API: 'https://www.example.com/__api',
                 BEARER_AUTH: 'secret',
             },
         });
 
-        expect(env.BASE_DOMAIN).toBe('https://www.rfs.nsw.gov.au');
+        expect(env.BASE_DOMAIN).toBe('https://www.example.com');
         expect(env.BASE_PATH).toBe('/custom/mx');
-        expect(env.MX_API).toBe('https://www.rfs.nsw.gov.au/__api');
+        expect(env.MX_API).toBe('https://www.example.com/__api');
         expect(env.BEARER_AUTH).toBe('secret');
     });
 
@@ -248,7 +262,7 @@ describe('[resolveComponentEnv]', () => {
             const env = resolveComponentEnv({
                 ctx: {assetId: '295423'},
                 env: {
-                    API_IDENTIFIER: 'RfsPublicWebsiteComponentServiceAPI',
+                    API_IDENTIFIER: 'ExampleComponentServiceAPI',
                 },
             });
 
@@ -259,7 +273,20 @@ describe('[resolveComponentEnv]', () => {
         }
     });
 
-    it('does not derive Matrix service base from page URL alone', () => {
+    it('falls back to page origin for Matrix service base when BASE_DOMAIN is unset', () => {
+        expect(
+            resolveMatrixServiceBase({
+                ctx: {
+                    url: 'https://staging-web.matrix.squiz.cloud/site-mount/alerts-and-restrictions',
+                },
+                env: {
+                    BASE_PATH: '/services/mx',
+                },
+            }),
+        ).toBe('https://staging-web.matrix.squiz.cloud/services/mx');
+    });
+
+    it('returns empty Matrix service base when BASE_PATH is unset', () => {
         expect(
             resolveMatrixServiceBase({
                 ctx: {
@@ -303,8 +330,8 @@ describe('[resolveMxChildrenAssetsBaseUrl]', () => {
     });
 
     it('uses BASE_DOMAIN when set', () => {
-        process.env.BASE_DOMAIN = 'https://www.rfs.nsw.gov.au/';
-        expect(resolveMxChildrenAssetsBaseUrl()).toBe('https://www.rfs.nsw.gov.au');
+        process.env.BASE_DOMAIN = 'https://www.example.com/';
+        expect(resolveMxChildrenAssetsBaseUrl()).toBe('https://www.example.com');
     });
 
     it('falls back to BASE_URL when BASE_DOMAIN is unset', () => {
@@ -321,12 +348,12 @@ describe('[resolveMxChildrenAssetsBaseUrl]', () => {
 
     it('prefers ctx page URL origin over BASE_DOMAIN', () => {
         process.env.BASE_DOMAIN = 'https://www.faculti.com.au';
-        expect(resolveMxChildrenAssetsBaseUrl('https://www.rfs.nsw.gov.au/homepage2/_nocache')).toBe('https://www.rfs.nsw.gov.au');
+        expect(resolveMxChildrenAssetsBaseUrl('https://www.example.com/homepage2/_nocache')).toBe('https://www.example.com');
     });
 
     it('prefers String object ctx page URL over BASE_DOMAIN', () => {
         process.env.BASE_DOMAIN = 'https://tgh1-web.matrix.squiz.cloud';
-        const boxed = new String('https://www.rfs.nsw.gov.au/homepage2/_nocache');
-        expect(resolveMxChildrenAssetsBaseUrl(boxed)).toBe('https://www.rfs.nsw.gov.au');
+        const boxed = new String('https://www.example.com/homepage2/_nocache');
+        expect(resolveMxChildrenAssetsBaseUrl(boxed)).toBe('https://www.example.com');
     });
 });

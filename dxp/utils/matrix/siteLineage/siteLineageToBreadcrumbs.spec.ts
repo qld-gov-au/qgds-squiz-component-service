@@ -46,7 +46,7 @@ describe('[siteLineageToBreadcrumbs]', () => {
                 {
                     id: 'home',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/',
                     status: {code: 'live'},
                 },
@@ -69,7 +69,7 @@ describe('[siteLineageToBreadcrumbs]', () => {
                 {
                     id: 'dev-root',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/arts-rebuild-2026',
                     status: {code: 'live'},
                 },
@@ -100,7 +100,7 @@ describe('[siteLineageToBreadcrumbs]', () => {
                 {
                     id: 'site',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/',
                     status: {code: 'live'},
                 },
@@ -127,7 +127,7 @@ describe('[siteLineageToBreadcrumbs]', () => {
                 {
                     id: 'site',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/',
                     status: {code: 'live'},
                 },
@@ -164,7 +164,7 @@ describe('[siteLineageToBreadcrumbs]', () => {
                 {
                     id: 'site',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/',
                     status: {code: 'live'},
                 },

@@ -59,7 +59,7 @@ describe('resolveMatrixDevHeaderNavUrlPrefix', () => {
     });
 
     it('returns null for production BASE_DOMAIN', () => {
-        expect(resolveMatrixDevHeaderNavUrlPrefix('https://www.rfs.nsw.gov.au')).toBeNull();
+        expect(resolveMatrixDevHeaderNavUrlPrefix('https://www.example.com')).toBeNull();
     });
 
     it('returns null when BASE_DOMAIN is empty', () => {
@@ -99,7 +99,7 @@ describe('resolveHeaderNavUrlPrefix', () => {
     it('returns null on production', () => {
         expect(
             resolveHeaderNavUrlPrefix({
-                env: {BASE_DOMAIN: 'https://www.rfs.nsw.gov.au'},
+                env: {BASE_DOMAIN: 'https://www.example.com'},
             }),
         ).toBeNull();
     });
@@ -129,6 +129,17 @@ describe('resolveHeaderHomeUrl', () => {
         vi.unstubAllEnvs();
     });
 
+    it('returns rebuild mount path from ctx page URL when BASE_DOMAIN is unset', () => {
+        expect(
+            resolveHeaderHomeUrl({
+                env: {},
+                ctx: {
+                    url: 'https://staging-web.matrix.squiz.cloud/site-mount/alerts-and-restrictions',
+                },
+            }),
+        ).toBe('/site-mount');
+    });
+
     it('returns rebuild mount path on Matrix dev when BASE_DOMAIN is origin-only', () => {
         expect(
             resolveHeaderHomeUrl({
@@ -150,7 +161,18 @@ describe('resolveHeaderHomeUrl', () => {
     it('returns / on production', () => {
         expect(
             resolveHeaderHomeUrl({
-                env: {BASE_DOMAIN: 'https://www.rfs.nsw.gov.au'},
+                env: {BASE_DOMAIN: 'https://www.example.com'},
+            }),
+        ).toBe('/');
+    });
+
+    it('returns / for production ctx page URL when BASE_DOMAIN is unset', () => {
+        expect(
+            resolveHeaderHomeUrl({
+                env: {},
+                ctx: {
+                    url: 'https://www.example.com/fire-information',
+                },
             }),
         ).toBe('/');
     });
@@ -208,7 +230,7 @@ describe('applyHeaderNavUrlPrefix', () => {
                         {
                             id: 'child',
                             title: 'Fires Near Me',
-                            url: '/alerts-and-restrictions/fires-near-me',
+                            url: '/alerts-and-restrictions/sample-page',
                         },
                     ],
                 },
@@ -217,7 +239,7 @@ describe('applyHeaderNavUrlPrefix', () => {
         );
 
         expect(prefixed[0].url).toBe('/site-mount/alerts-and-restrictions');
-        expect(prefixed[0].children?.[0].url).toBe('/site-mount/alerts-and-restrictions/fires-near-me');
+        expect(prefixed[0].children?.[0].url).toBe('/site-mount/alerts-and-restrictions/sample-page');
     });
 
     it('returns items unchanged when prefix is null', () => {

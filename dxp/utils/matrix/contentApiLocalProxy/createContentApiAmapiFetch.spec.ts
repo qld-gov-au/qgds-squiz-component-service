@@ -63,9 +63,9 @@ describe('[createContentApiAmapiFetch]', () => {
                 [`/assets/${SITE_ROOT_ID}`]: () => ({
                     id: SITE_ROOT_ID,
                     type: 'site',
-                    attributes: {name: 'NSW RFS Website'},
+                    attributes: {name: 'Example Website'},
                     metadata_values: {
-                        socialFacebookUrl: {value: 'https://www.facebook.com/nswrfs'},
+                        socialFacebookUrl: {value: 'https://www.facebook.com/example-org'},
                         footerLinks: {value: ['295423']},
                     },
                 }),
@@ -78,7 +78,7 @@ describe('[createContentApiAmapiFetch]', () => {
             metadata?: Record<string, unknown>;
         };
         expect(asset.metadata).toEqual({
-            socialFacebookUrl: {value: 'https://www.facebook.com/nswrfs'},
+            socialFacebookUrl: {value: 'https://www.facebook.com/example-org'},
             footerLinks: {value: ['295423']},
         });
     });
@@ -88,7 +88,7 @@ describe('[createContentApiAmapiFetch]', () => {
             [`/assets/${SITE_ROOT_ID}`]: () => ({
                 id: SITE_ROOT_ID,
                 type: 'site',
-                attributes: {name: 'NSW RFS Website'},
+                attributes: {name: 'Example Website'},
                 web_paths: ['/arts-rebuild-2026'],
                 status: {code: 'live'},
             }),
@@ -226,8 +226,8 @@ describe('[createContentApiAmapiFetch]', () => {
             [`/assets/${CHILD_ID}`]: () => ({
                 id: CHILD_ID,
                 type: 'page_content',
-                attributes: {name: 'Fires near me'},
-                url: '/fire-information/fires-near-me',
+                attributes: {name: 'Sample page'},
+                url: '/fire-information/sample-page',
                 status: {code: 'live'},
             }),
             [`/assets/999999`]: () => ({

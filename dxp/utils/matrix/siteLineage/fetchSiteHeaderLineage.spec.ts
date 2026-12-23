@@ -33,7 +33,7 @@ const childrenWithoutSiteRoot: SiteLineagePayload = {
 const siteRootAsset = {
     id: SITE_ROOT_ASSET_ID,
     type: 'site',
-    name: 'NSW RFS Website',
+    name: 'Example Website',
     url: '/arts-rebuild-2026',
     status: {code: 'live'},
 };

@@ -318,6 +318,7 @@ export async function fetchSectionChildrenTree(
                     urlResolutionBase: options.urlResolutionBase,
                     depth: 1,
                     includeAssetTypes: true,
+                    data: 'urls',
                 });
 
                 rawPayload = await fetchLineageJson(fetchImpl, endpoint, headers, logLabel);
@@ -327,6 +328,7 @@ export async function fetchSectionChildrenTree(
                         urlResolutionBase: options.urlResolutionBase,
                         depth: 1,
                         includeAssetTypes: false,
+                        data: 'urls',
                     });
                     rawPayload = await fetchLineageJson(fetchImpl, endpoint, headers, logLabel);
                 }
@@ -394,6 +396,7 @@ async function fetchDirectChildrenPayload(
         urlResolutionBase: options.urlResolutionBase,
         depth: 1,
         includeAssetTypes: true,
+        data: 'urls',
     });
 
     let rawPayload = await fetchLineageJson(options.fetchImpl, endpoint, headers);
@@ -403,6 +406,7 @@ async function fetchDirectChildrenPayload(
             urlResolutionBase: options.urlResolutionBase,
             depth: 1,
             includeAssetTypes: false,
+            data: 'urls',
         });
         rawPayload = await fetchLineageJson(options.fetchImpl, endpoint, headers);
     }
