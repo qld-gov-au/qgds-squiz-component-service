@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "name": "footer",
   "displayName": "Footer",
   "description": "Queensland Government site footer: contact us, government links, social links, Acknowledgement of Country, Coat of Arms and copyright.",
@@ -14,32 +14,6 @@
   },
   "mainFunction": "main",
   "type": "edge",
-  "environment": [
-    {
-      "name": "BASE_DOMAIN",
-      "required": false
-    },
-    {
-      "name": "BASE_URL",
-      "required": false
-    },
-    {
-      "name": "MX_API",
-      "required": false
-    },
-    {
-      "name": "BEARER_AUTH",
-      "required": false
-    },
-    {
-      "name": "AMAPI_TOKEN",
-      "required": false
-    },
-    {
-      "name": "AMAPI_CACHE_TTL_WEEKS",
-      "required": false
-    }
-  ],
   "functions": [
     {
       "name": "main",
