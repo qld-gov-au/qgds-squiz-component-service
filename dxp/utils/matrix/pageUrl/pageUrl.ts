@@ -227,12 +227,13 @@ export function resolveContentApiAuthHeaders(info?: PageUrlComponentInfo): Recor
 /** Matrix service base for PI proxy fetches: `${BASE_DOMAIN}${BASE_PATH}`. */
 export function resolveMatrixServiceBase(info?: PageUrlComponentInfo): string {
     const {BASE_DOMAIN, BASE_PATH} = resolveComponentEnv(info);
-    if (!BASE_DOMAIN || !BASE_PATH) {
+    const base = BASE_DOMAIN || originFromPageUrl(resolveCtxPageUrl(info)) || '';
+    if (!base || !BASE_PATH) {
         return '';
     }
 
     const path = BASE_PATH.startsWith('/') ? BASE_PATH : `/${BASE_PATH}`;
-    return `${BASE_DOMAIN}${path}`.replace(/\/$/, '');
+    return `${base}${path}`.replace(/\/$/, '');
 }
 
 export function formatMatrixUriToId(assetUri: string, apiIdentifier: string): string {
@@ -273,14 +274,15 @@ export function ensureMatrixRebuildSiteMount(base: string): string {
 /** Content API `base_url` query parameter — site root used to resolve asset URLs. */
 export function resolveContentApiUrlResolutionBase(info?: PageUrlComponentInfo): string {
     const {BASE_DOMAIN, MX_API} = resolveComponentEnv(info);
-    if (BASE_DOMAIN) {
-        return ensureMatrixRebuildSiteMount(BASE_DOMAIN);
-    }
 
     const pageUrl = resolveCtxPageUrl(info);
     const fromPage = siteBaseUrlFromPageUrl(pageUrl) ?? originFromPageUrl(pageUrl) ?? '';
     if (fromPage) {
         return ensureMatrixRebuildSiteMount(fromPage);
+    }
+
+    if (BASE_DOMAIN) {
+        return ensureMatrixRebuildSiteMount(BASE_DOMAIN);
     }
 
     if (MX_API.endsWith('/__api')) {

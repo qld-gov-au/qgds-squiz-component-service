@@ -6,15 +6,15 @@ describe('[amapiAssetToLineageAsset]', () => {
         const asset = amapiAssetToLineageAsset({
             id: '465',
             type: 'site',
-            attributes: {name: 'NSW RFS Website'},
+            attributes: {name: 'Example Website'},
             metadata_values: {
-                socialFacebookUrl: {value: 'https://www.facebook.com/nswrfs'},
+                socialFacebookUrl: {value: 'https://www.facebook.com/example-org'},
                 footerLinks: {value: ['471', '472']},
             },
         });
 
         expect(asset?.metadata).toEqual({
-            socialFacebookUrl: {value: 'https://www.facebook.com/nswrfs'},
+            socialFacebookUrl: {value: 'https://www.facebook.com/example-org'},
             footerLinks: {value: ['471', '472']},
         });
     });

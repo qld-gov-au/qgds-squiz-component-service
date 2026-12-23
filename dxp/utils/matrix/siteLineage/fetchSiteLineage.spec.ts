@@ -1,5 +1,12 @@
 import {afterEach, describe, it, expect, vi} from 'vitest';
-import {buildSiteLineageContentApiUrl, buildSiteLineageFetchHeaders, buildSiteLineageMatrixServiceUrl, fetchSectionChildrenTree, fetchSiteLineage} from './fetchSiteLineage.js';
+import {
+    buildSectionChildrenContentApiUrl,
+    buildSiteLineageContentApiUrl,
+    buildSiteLineageFetchHeaders,
+    buildSiteLineageMatrixServiceUrl,
+    fetchSectionChildrenTree,
+    fetchSiteLineage,
+} from './fetchSiteLineage.js';
 import type {SiteLineagePayload} from './types.js';
 
 afterEach(() => {
@@ -28,7 +35,7 @@ describe('[fetchSiteLineage]', () => {
                     url: 'https://staging-web.matrix.squiz.cloud/arts-rebuild-2026/fire-information/content-page',
                 },
                 env: {
-                    API_IDENTIFIER: 'RfsPublicWebsiteComponentServiceAPI',
+                    API_IDENTIFIER: 'ExampleComponentServiceAPI',
                     ...contentApiEnv,
                 },
                 fns: {resolveUri: vi.fn()},
@@ -37,7 +44,7 @@ describe('[fetchSiteLineage]', () => {
         );
 
         expect(fetchImpl).toHaveBeenCalledWith(
-            'https://staging-web.matrix.squiz.cloud/__api/assets/472/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fstaging-web.matrix.squiz.cloud%2Farts-rebuild-2026',
+            'https://staging-web.matrix.squiz.cloud/__api/assets/472/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fstaging-web.matrix.squiz.cloud%2Fsite-mount',
             {
                 headers: {
                     Accept: 'application/json',
@@ -86,7 +93,7 @@ describe('[fetchSiteLineage]', () => {
                 {
                     id: '465',
                     type: 'site',
-                    name: 'NSW RFS Website',
+                    name: 'Example Website',
                     url: '/arts-rebuild-2026',
                 },
                 {
@@ -112,8 +119,8 @@ describe('[fetchSiteLineage]', () => {
                 {
                     id: '471',
                     type: 'page_content',
-                    name: 'Fires near me',
-                    short_name: 'fires-near-me',
+                    name: 'Sample page',
+                    short_name: 'sample-page',
                     url: '',
                 },
                 {
@@ -153,7 +160,9 @@ describe('[fetchSiteLineage]', () => {
         );
 
         expect(fetchImpl.mock.calls[0][0]).toContain('/lineage/site?');
-        expect(fetchImpl.mock.calls[1][0]).toContain('/assets/470/children?depth=1');
+        expect(fetchImpl.mock.calls[1][0]).toContain('/assets/470/children?');
+        expect(fetchImpl.mock.calls[1][0]).toContain('depth=1');
+        expect(fetchImpl.mock.calls[1][0]).toContain('data=urls');
         expect(lineage.assets?.map((asset) => asset.id).sort()).toEqual(['465', '470', '471', '472']);
         expect(consoleError).toHaveBeenCalledWith('Related content: expanded section children', expect.objectContaining({sectionRootId: '470', expandedAssets: 4}));
         consoleError.mockRestore();
@@ -328,7 +337,7 @@ describe('[fetchSiteLineage]', () => {
             fetchSiteLineage(
                 {
                     ctx: {assetId: '472'},
-                    env: {API_IDENTIFIER: 'RfsPublicWebsiteComponentServiceAPI'},
+                    env: {API_IDENTIFIER: 'ExampleComponentServiceAPI'},
                     fns: {resolveUri: vi.fn()},
                 },
                 {fetchImpl: vi.fn()},
@@ -371,7 +380,7 @@ describe('[fetchSiteLineage]', () => {
             {
                 ctx: {
                     assetId: '1234',
-                    url: 'https://www.rfs.nsw.gov.au/fire-information/fires-near-me',
+                    url: 'https://www.example.com/fire-information/sample-page',
                 },
                 env: {
                     MX_API: 'https://matrix.example/__api',
@@ -381,7 +390,7 @@ describe('[fetchSiteLineage]', () => {
             {fetchImpl},
         );
 
-        expect(fetchImpl).toHaveBeenCalledWith('https://matrix.example/__api/assets/1234/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fwww.rfs.nsw.gov.au', {
+        expect(fetchImpl).toHaveBeenCalledWith('https://matrix.example/__api/assets/1234/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fwww.example.com', {
             headers: {
                 Accept: 'application/json',
                 Authorization: 'Bearer test-token',
@@ -398,7 +407,7 @@ describe('[fetchSiteLineage]', () => {
         await fetchSiteLineage(
             {
                 ctx: {
-                    url: 'https://www.rfs.nsw.gov.au/fire-information/fires-near-me',
+                    url: 'https://www.example.com/fire-information/sample-page',
                 },
                 env: {
                     MX_API: 'https://matrix.example/__api/',
@@ -409,7 +418,7 @@ describe('[fetchSiteLineage]', () => {
         );
 
         expect(fetchImpl).toHaveBeenCalledWith(
-            'https://matrix.example/__api/assets/by_url/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fwww.rfs.nsw.gov.au&url=https%3A%2F%2Fwww.rfs.nsw.gov.au%2Ffire-information%2Ffires-near-me',
+            'https://matrix.example/__api/assets/by_url/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fwww.example.com&url=https%3A%2F%2Fwww.example.com%2Ffire-information%2Fsample-page',
             {
                 headers: {
                     Accept: 'application/json',
@@ -438,7 +447,7 @@ describe('[fetchSiteLineage]', () => {
             {
                 ctx: {
                     assetId: 1234,
-                    url: 'https://www.rfs.nsw.gov.au/fire-information/fires-near-me',
+                    url: 'https://www.example.com/fire-information/sample-page',
                 },
                 env: {
                     MX_API: 'https://matrix.example/__api',
@@ -448,7 +457,7 @@ describe('[fetchSiteLineage]', () => {
             {fetchImpl},
         );
 
-        expect(fetchImpl).toHaveBeenCalledWith('https://matrix.example/__api/assets/1234/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fwww.rfs.nsw.gov.au', {
+        expect(fetchImpl).toHaveBeenCalledWith('https://matrix.example/__api/assets/1234/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fwww.example.com', {
             headers: {
                 Accept: 'application/json',
                 Authorization: 'Bearer test-token',
@@ -474,7 +483,7 @@ describe('[fetchSiteLineage]', () => {
                     {
                         ctx: {
                             assetId: '1234',
-                            url: 'https://www.rfs.nsw.gov.au/fire-information/fires-near-me',
+                            url: 'https://www.example.com/fire-information/sample-page',
                         },
                         env: {},
                     },
@@ -486,7 +495,7 @@ describe('[fetchSiteLineage]', () => {
         }
     });
 
-    it('uses BASE_DOMAIN for base_url when configured with derived Content API', async () => {
+    it('prefers ctx page URL over BASE_DOMAIN for base_url on Content API lineage', async () => {
         const fetchImpl = vi.fn().mockResolvedValue({
             ok: true,
             json: async () => lineagePayload,
@@ -502,6 +511,34 @@ describe('[fetchSiteLineage]', () => {
                     ...contentApiEnv,
                     BASE_DOMAIN: 'https://staging-web.matrix.squiz.cloud/arts-rebuild-2026',
                     BASE_PATH: '/services/mx',
+                },
+            },
+            {fetchImpl},
+        );
+
+        expect(fetchImpl).toHaveBeenCalledWith(
+            'https://staging-web.matrix.squiz.cloud/__api/assets/472/lineage/site?include_dependents=true&base_url=https%3A%2F%2Fstaging-web.matrix.squiz.cloud%2Fsite-mount',
+            {
+                headers: {
+                    Accept: 'application/json',
+                    Authorization: 'Bearer abcd1234',
+                },
+            },
+        );
+    });
+
+    it('uses BASE_DOMAIN for base_url when ctx page URL is absent', async () => {
+        const fetchImpl = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => lineagePayload,
+        });
+
+        await fetchSiteLineage(
+            {
+                ctx: {assetId: '472'},
+                env: {
+                    ...contentApiEnv,
+                    BASE_DOMAIN: 'https://staging-web.matrix.squiz.cloud/arts-rebuild-2026',
                 },
             },
             {fetchImpl},
@@ -533,6 +570,40 @@ describe('[fetchSiteLineage]', () => {
                 {fetchImpl},
             ),
         ).rejects.toThrow('Site lineage request failed with status 403');
+    });
+});
+
+describe('[buildSectionChildrenContentApiUrl]', () => {
+    it('includes data=urls for section children requests', () => {
+        const url = buildSectionChildrenContentApiUrl({env: {MX_API: 'https://matrix.example/__api'}}, '470', {
+            data: 'urls',
+        });
+        expect(url).toContain('data=urls');
+        expect(url).toContain('/assets/470/children?');
+    });
+});
+
+describe('[fetchSectionChildrenTree] data=urls', () => {
+    it('retries without asset_types but keeps data=urls when links are empty', async () => {
+        const emptyChildren: SiteLineagePayload = {links: [], assets: []};
+        const fetchImpl = vi
+            .fn()
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => emptyChildren,
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => emptyChildren,
+            });
+
+        await fetchSectionChildrenTree({env: contentApiEnv}, '470', {fetchImpl, maxDepth: 1});
+
+        expect(fetchImpl).toHaveBeenCalledTimes(2);
+        expect(fetchImpl.mock.calls[0][0]).toContain('data=urls');
+        expect(fetchImpl.mock.calls[0][0]).toContain('asset_types');
+        expect(fetchImpl.mock.calls[1][0]).toContain('data=urls');
+        expect(fetchImpl.mock.calls[1][0]).not.toContain('asset_types');
     });
 });
 
