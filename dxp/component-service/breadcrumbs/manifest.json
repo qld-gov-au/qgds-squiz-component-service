@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "name": "breadcrumbs",
   "displayName": "Breadcrumbs",
   "description": "QGDS Bootstrap 5 breadcrumbs. The trail is built from the Matrix site lineage for the page the component is placed on.",
@@ -14,10 +14,6 @@
   "environment": [
     {
       "name": "API_IDENTIFIER",
-      "required": false
-    },
-    {
-      "name": "BASE_DOMAIN",
       "required": false
     },
     {
