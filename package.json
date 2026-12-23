@@ -32,7 +32,7 @@
     "fix:all": "npm run lint:css:fix && npm run lint:js:fix && npm run prettier:fix"
   },
   "devDependencies": {
-    "@squiz/component-lib": "^1.78.1",
+    "@squiz/component-lib": "^1.93.8",
     "@vitest/coverage-v8": "^3.0.8",
     "autoprefixer": "^10.4.20",
     "compression": "^1.7.4",
