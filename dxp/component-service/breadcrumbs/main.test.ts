@@ -52,6 +52,36 @@ describe('breadcrumbs main', () => {
         expect(html).not.toContain('href="/whats-on/content-page"');
     });
 
+    it('resolves breadcrumbs from ctx.url when BASE_DOMAIN and MX_API are unset', async () => {
+        vi.stubEnv('API_IDENTIFIER', '');
+        vi.stubEnv('BASE_DOMAIN', '');
+        vi.stubEnv('BASE_PATH', '');
+        vi.stubEnv('MX_API', '');
+        vi.stubEnv('BASE_URL', '');
+
+        const fetchMock = stubLineage(pageContentFixture);
+
+        const html = await breadcrumbs.main(
+            {},
+            {
+                ctx: {
+                    assetId: '472',
+                    url: 'https://staging-web.matrix.squiz.cloud/arts-rebuild-2026/whats-on/content-page',
+                },
+                env: {
+                    BEARER_AUTH: 'token',
+                },
+            },
+        );
+
+        expect(html).toContain('<li class="breadcrumb-item"><a href="/">Home</a></li>');
+        expect(html).toContain('<li class="breadcrumb-item"><a href="/whats-on">What&#39;s on</a></li>');
+        expect(html).toContain('<li class="breadcrumb-item active" aria-current="page">Content page</li>');
+        expect(fetchMock).toHaveBeenCalled();
+        const requestedUrl = String(fetchMock.mock.calls[0]?.[0] ?? '');
+        expect(requestedUrl.startsWith('https://staging-web.matrix.squiz.cloud/__api')).toBe(true);
+    });
+
     it('returns an empty string when the lineage has no trail', async () => {
         stubLineage({links: [], assets: []});
 
