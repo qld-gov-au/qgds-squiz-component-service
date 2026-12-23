@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "footer",
   "displayName": "Footer",
   "description": "Queensland Government site footer: contact us, government links, social links, Acknowledgement of Country, Coat of Arms and copyright.",
@@ -70,6 +70,9 @@
             "type": "object",
             "title": "Contact us",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "title": {
                 "type": "string",
@@ -126,6 +129,9 @@
             "title": "Government links",
             "description": "Leave the list empty to show the mandatory Queensland Government links.",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "list": {
                 "type": "array",
@@ -141,6 +147,9 @@
             "type": "object",
             "title": "Optional column 1",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "title": {
                 "type": "string",
@@ -190,6 +199,9 @@
             "type": "object",
             "title": "Optional column 2",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "title": {
                 "type": "string",
@@ -244,6 +256,9 @@
             "type": "object",
             "title": "Logo",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "show": {
                 "type": "boolean",
@@ -255,6 +270,9 @@
             "type": "object",
             "title": "Copyright",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "content": {
                 "type": "FormattedText",
