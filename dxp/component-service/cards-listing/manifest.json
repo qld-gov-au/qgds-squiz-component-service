@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "name": "cards-listing",
   "displayName": "Cards Listing",
   "description": "QGDS Bootstrap 5 - Cards Listing. A list of cards for the child pages of the current page or of a chosen root node.",
@@ -18,31 +18,11 @@
       "required": false
     },
     {
-      "name": "BASE_DOMAIN",
-      "required": false
-    },
-    {
-      "name": "BASE_PATH",
-      "required": false
-    },
-    {
-      "name": "BASE_URL",
-      "required": false
-    },
-    {
       "name": "MX_API",
       "required": false
     },
     {
       "name": "BEARER_AUTH",
-      "required": false
-    },
-    {
-      "name": "AMAPI_TOKEN",
-      "required": false
-    },
-    {
-      "name": "AMAPI_CACHE_TTL_WEEKS",
       "required": false
     },
     {

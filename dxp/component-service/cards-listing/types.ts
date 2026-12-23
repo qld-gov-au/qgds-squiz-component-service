@@ -30,6 +30,6 @@ export interface CardListingInput {
     intro?: CardListingIntro;
     listing?: CardListingListing;
     settings?: CardListingSettings;
-    /** Manifest preview fixture on `dev:dxp` only — not in manifest schema. */
+    /** Manifest preview fixture in DXP local preview only — not in manifest schema. */
     previewChildren?: NavigationCardItem[];
 }
