@@ -10,7 +10,7 @@ Cards are generated from the page tree. Authors do not add or order cards by han
 
 - **Manifest name:** `cards-listing`
 - **Namespace:** `qgds-bs5`
-- **Version:** `0.2.2`. Bump `manifest.json` `version` on each deploy-worthy change.
+- **Version:** `0.2.5`. Bump `manifest.json` `version` on each deploy-worthy change.
 - **Entry:** `main.ts`
 
 ## CMS fields
@@ -48,7 +48,7 @@ The child list is capped at 100 by the lineage request (`limit=100`).
 - Output is `""` when there are no listed children, and no heading is shown either.
 - Generated cards have no `data-sq-field` targets. Only the intro heading is editable.
 
-The card markup is built locally, not through the shared Card helpers in [`src/components/shared/Card/`](../../shared/Card/). The shared helper does not produce the `card-arrow` markup (arrow inside the title, no arrow class on the card). Cards (Advanced) keeps the shared helper and its markup.
+The card markup is built locally in `lib/renderListingCard.ts`, not through the shared Card helper used by the sibling [`card`](../card/) component. That helper does not produce the `card-arrow` markup (arrow inside the title, no arrow class on the card). Cards (Advanced) keeps the shared helper and its markup.
 
 ## Links, URLs and escaping
 
@@ -60,7 +60,7 @@ The card markup is built locally, not through the shared Card helpers in [`src/c
 
 - `lib/resolveListingRootId.ts`: picks the root id from `listing`. `current` uses `ctx.assetId`. `custom` parses the id from `rootNode`. An invalid value returns `""`.
 - `lib/resolveChildCards.ts`: loads the root's children (`fetchSectionChildrenTree`, `maxDepth: 1`), enriches the URLs, and filters with the menu and navigable rules above. For `name-and-description` it also reads one metadata bag per child (`?data=metadata`) and takes the value from `descriptionMetadataFieldKey`. A failed metadata request leaves that card without a description.
-- Requests go through the AMAPI proxy in `dev:dxp` (`resolveLineageContentApiFetchImpl`). Edge uses `MX_API` and `BEARER_AUTH`.
+- Content API `base_url` is derived from the page origin (`info.ctx.url`) in `resolveChildCards`. In the DXP dev server (`npm run cmp`), requests use `resolveLineageContentApiFetchImpl`. On edge, use `MX_API` and `BEARER_AUTH`.
 - Tests stub `fetchImpl` with inline payloads. No test calls Matrix.
 
 ## Known gaps and decisions
@@ -71,27 +71,27 @@ The card markup is built locally, not through the shared Card helpers in [`src/c
 4. **One metadata request per child.** Description mode adds one Content API request for each listed child, so it is more expensive on large sections.
 5. **No featured cards.** A featured card uses a full-width layout, which does not fit one cell in a list. It is not part of this component.
 6. **Shared Card helper not used.** If the shared Card helper is changed to the `card-arrow` markup, this component keeps its own renderer. Check both when the arrow markup changes.
-7. **`matrix-asset-uri` in `dev:dxp` is untested.** The resource browser value is parsed from the URI. Confirm it resolves in the DXP dev server before relying on `custom`.
+7. **`matrix-asset-uri` in the DXP dev server is untested.** The resource browser value is parsed from the URI. Confirm it resolves in the DXP dev server before relying on `custom`.
 8. **Visual parity with the design system site.** The live example uses the `qld__card` and `qld__card-list` classes. This repo's cards use the QGDS Bootstrap 5 classes (`card`, `card-title`, `row`), so the listing follows those. The example's background colour wrapper is not reproduced.
 
 ## Styles and scripts
 
-- SCSS: [`card-listing.scss`](card-listing.scss), registered after the card styles in [`src/css/main.scss`](../../../css/main.scss) and [`src/css/main.qcot.scss`](../../../css/main.qcot.scss). It removes the card shadow (at rest, on hover and on focus) inside the `.card-listing` wrapper only. Cards (Advanced) and Cards (Simple) keep their shadows.
+- SCSS: [`css/card-listing.scss`](css/card-listing.scss). It removes the card shadow (at rest, on hover and on focus) inside the `.card-listing` wrapper only. Cards (Advanced) and Cards (Simple) keep their shadows.
 - The layout uses Bootstrap classes (`row`, `row-cols-*`, `g-4`, `list-unstyled`, `d-flex`, `h-100`, `mb-4`). The card styles are in [`card.scss`](../card/card.scss).
 - JS: none.
 
 ## Tests
 
-- **Files:** `card-listing.test.ts`, `lib/resolveChildCards.test.ts`, `lib/resolveListingRootId.test.ts`
+- **Files:** `main.test.ts`, `lib/resolveChildCards.test.ts`, `lib/resolveListingRootId.test.ts`, `lib/resolvePreviewChildrenFromInput.test.ts`
 - **Covers:**
-  - `card-listing.test.ts`: empty output, list markup, column classes, equal height, both display modes (exact markup, arrow only in name mode, `card-text` omitted when empty), the stretched link, the intro heading (tag, fallback and escaping), escaping of titles, descriptions and unsafe URLs, edit-mode targets, the lookup inputs, and the preview data and manifest (only declared fields, no `action`, `isArrowVisible` or `cards`).
+  - `main.test.ts`: empty output, list markup, column classes, equal height, both display modes (exact markup, arrow only in name mode, `card-text` omitted when empty), the stretched link, the intro heading (tag, fallback and escaping), escaping of titles, descriptions and unsafe URLs, edit-mode targets, the lookup inputs, and the preview data and manifest (only declared fields, no `action`, `isArrowVisible` or `cards`).
   - `lib/resolveChildCards.test.ts`: menu-visible, navigable children in API order; hidden, image and archived pages excluded; direct children only (`depth=1`); root fetched when missing; empty on failed requests; metadata only in description mode; description from the configured key; a failed metadata request keeps the card.
   - `lib/resolveListingRootId.test.ts`: `current` uses `ctx.assetId`; `custom` parses the id; invalid root nodes return `""`.
-- **Run:** `npm run test:run -- src/components/bs5/card-listing`
+- **Run:** `npx vitest run dxp/component-service/cards-listing`
 
 ## Preview
 
-- DXP: `npm run cmp` / `dev:dxp`. Manifest previews: `default` (`example.data.json`, name display) and `nameAndDescription` (`example.description.data.json`). Both include `previewChildren` fixture cards; when `IS_LOCAL` is true the component renders those instead of calling the Content API.
+- DXP: `npm run cmp`. Manifest previews: `default` (`example.data.json`, name display) and `nameAndDescription` (`example.description.data.json`). Both include `previewChildren` fixture cards; when `IS_LOCAL` is true the component renders those instead of calling the Content API.
 - On Matrix (`IS_LOCAL` false), the listing uses live child pages from the Content API as usual.
 - The DXP preview loads the published `qld.bootstrap.css` (see `preview.html`), not the local SCSS. Changes to `card-listing.scss` show in the preview only after that stylesheet is rebuilt and published.
 - Storybook: none
