@@ -6,7 +6,7 @@
 import {html} from '../../utils/html';
 import {xssSafeContent} from '../../utils/xss';
 import {resolveBreadcrumbs} from '../../utils/matrix/siteLineage/resolveBreadcrumbs.ts';
-import {resolveCtxAssetId, resolveCtxPageUrl} from '../../utils/matrix/pageUrl/index.ts';
+import {hasPlacementContext} from '../../utils/matrix/pageUrl/index.ts';
 import {isLocalDevRuntime} from '../../utils/matrix/localDevRuntime.js';
 import {resolveSquizLink, squizLinkHref, squizLinkLabel} from '../../utils/squizLink.ts';
 
@@ -81,7 +81,7 @@ function editorSqField(editMode, fieldPath) {
  * Returns "" when there is nothing to show.
  */
 async function renderBreadcrumbs(componentUtilities, editMode) {
-    const placed = Boolean(resolveCtxAssetId(componentUtilities) || resolveCtxPageUrl(componentUtilities));
+    const placed = hasPlacementContext(componentUtilities);
     const previewMode = editMode || isLocalDevRuntime(componentUtilities);
     if (componentUtilities && !placed && !previewMode) {
         return '';

@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "banner",
   "displayName": "Banner Component",
   "description": "QGDS Bootstrap 5 - Banner Component",
@@ -14,10 +14,6 @@
   "environment": [
     {
       "name": "API_IDENTIFIER",
-      "required": false
-    },
-    {
-      "name": "BASE_DOMAIN",
       "required": false
     },
     {
@@ -37,23 +33,7 @@
       "required": false
     },
     {
-      "name": "AMAPI_TOKEN",
-      "required": false
-    },
-    {
       "name": "IS_LOCAL",
-      "required": false
-    },
-    {
-      "name": "AMAPI_CACHE_TTL_WEEKS",
-      "required": false
-    },
-    {
-      "name": "AMAPI_DISK_CACHE",
-      "required": false
-    },
-    {
-      "name": "BASE_URL",
       "required": false
     }
   ],
@@ -71,6 +51,9 @@
             "type": "object",
             "title": "General settings",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "wrapperClasses": {
                 "type": "string",
@@ -190,6 +173,9 @@
             "type": "object",
             "title": "Image",
             "required": [],
+            "ui:metadata": {
+              "collapsedByDefault": true
+            },
             "properties": {
               "squizImageField": {
                 "type": "SquizImage",
