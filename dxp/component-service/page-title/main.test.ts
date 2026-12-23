@@ -6,10 +6,10 @@ import previewTitle from './preview-title.json';
 
 const CURRENT_ASSET_ID = '472';
 const CURRENT_NAME = 'Content page';
+const PAGE_URL = 'https://example.test/content-page';
 
 const matrixEnv = {
     API_IDENTIFIER: 'test-identifier',
-    BASE_DOMAIN: 'https://example.test',
     BASE_PATH: '/matrix',
     MX_API: 'https://matrix.example.test/api',
     BEARER_AUTH: 'test-token',
@@ -18,7 +18,7 @@ const matrixEnv = {
 /** Component info for a page the component is placed on. */
 function placed(): DxpComponentInfo {
     return {
-        ctx: {assetId: CURRENT_ASSET_ID},
+        ctx: {assetId: CURRENT_ASSET_ID, url: PAGE_URL},
         env: matrixEnv,
     } as DxpComponentInfo;
 }
@@ -58,11 +58,13 @@ describe('pageTitle main', () => {
 
     describe('placed on a page', () => {
         it('outputs the current page name in an h1', async () => {
-            stubLineage(lineageFixture);
+            const fetchMock = stubLineage(lineageFixture);
 
             const html = await pageTitle.main({}, placed());
 
             expect(html).toBe(`<h1>${CURRENT_NAME}</h1>`);
+            const endpoint = String(fetchMock.mock.calls[0][0]);
+            expect(endpoint).toContain('example.test');
         });
 
         it('uses the asset whose id matches the placed page', async () => {
@@ -125,7 +127,7 @@ describe('pageTitle main', () => {
         it('uses the live name in the editor when placed', async () => {
             stubLineage(lineageWithName('Editor page'));
 
-            const html = await pageTitle.main({}, {ctx: {assetId: CURRENT_ASSET_ID, editor: true}, env: matrixEnv});
+            const html = await pageTitle.main({}, {ctx: {assetId: CURRENT_ASSET_ID, url: PAGE_URL, editor: true}, env: matrixEnv});
 
             expect(html).toBe('<h1>Editor page</h1>');
         });
