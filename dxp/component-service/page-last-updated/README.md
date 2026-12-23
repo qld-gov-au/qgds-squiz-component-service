@@ -1,4 +1,4 @@
-> Ported from the QGDS source repo. File paths, `npm run` commands and Storybook references below describe the source repo; in kernel use `npx vitest run dxp/component-service/page-last-updated` and `npm run cmp`. Preview fixtures are `example*.data.json`.
+> In this kernel repo use `npx vitest run dxp/component-service/page-last-updated` and `npm run cmp`. Preview fixtures are `example*.data.json`.
 
 # Page last updated
 
@@ -9,7 +9,7 @@ Outputs the last updated date of the page the component is placed on, as `31 Jan
 - **Manifest name:** `page-last-updated`
 - **Namespace:** `qgds-bs5`
 - **Entry:** `main.ts` (`mainFunction: "main"`)
-- **Version:** `0.2.0` (bump on deploy-worthy changes)
+- **Version:** `0.2.2` (bump on deploy-worthy changes)
 
 ## CMS fields
 
@@ -47,6 +47,10 @@ The date is built from parsed date parts only, so it needs no escaping. There ar
 
 Placement is resolved in this order, using the first non-empty value: `ctx.assetId`, `ctx.parentAssetId`, `ctx.pageAssetId`, then `info.assetId`. A `pageUrl`-only placement renders nothing on a live page.
 
+## Environment
+
+Matrix URL resolution for Content API requests uses the current page URL from `ctx.url` (via shared helpers in `dxp/utils/matrix/pageUrl`). This component does not declare `BASE_DOMAIN` on the manifest.
+
 ## Notes
 
 - **Missing or invalid dates render nothing.** The component does not show a fallback, so an asset without `updated.date` shows no date line.
@@ -64,9 +68,9 @@ Placement is resolved in this order, using the first non-empty value: `ctx.asset
 
 - **Files:** `main.test.ts` (component output, placement, previews and failures) and `formatLastUpdated.test.ts` (date parsing and formatting)
 - **Covers:** markup for placed and preview output, `updated.date` being read, the sample timestamp converting to `25 August 2019`, `last-updated` metadata being ignored, a missing or invalid `updated` field, failed and throwing requests, the absence of a `data` parameter on the request, no `data-sq-field`, and empty output on a live page without placement (no request made). The formatting tests cover UTC and offset conversion to the Queensland date, zone-less dates, two-digit days and invalid dates.
-- Run: `npx vitest run src/components/bs5/pageLastUpdated`
+- **Run:** `npx vitest run dxp/component-service/page-last-updated`
 
 ## Preview
 
 - **Mock data:** `preview-last-updated.json` (`lastUpdated`, `1900-01-31`)
-- **DXP:** `npm run dev:dxp`, then open `http://localhost:3000/#/c/qgds-bs5/page-last-updated/0.2.0` (field UI) or `http://localhost:5555/dev/render/qgds-bs5__page-last-updated__0.2.0?_previewKey=default` (render).
+- **DXP:** `npm run cmp` (or `npm run dev`), then open the `page-last-updated` entry in the component dev UI, or render preview `qgds-bs5__page-last-updated__0.2.2` with `_previewKey=default`.
