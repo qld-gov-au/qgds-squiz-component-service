@@ -1,0 +1,30 @@
+{
+  "intro": {
+    "headingTag": "h2",
+    "title": "Explore the design system"
+  },
+  "listing": {
+    "source": "current"
+  },
+  "settings": {
+    "columns": "2",
+    "variant": "default",
+    "display": "name-and-description",
+    "descriptionMetadataFieldKey": "page-lead",
+    "isEqualHeight": true
+  },
+  "previewChildren": [
+    {
+      "id": "preview-get-started",
+      "title": "Get started",
+      "url": "/get-started",
+      "description": "Introduction to the Queensland Government Design System."
+    },
+    {
+      "id": "preview-components",
+      "title": "Components",
+      "url": "/components",
+      "description": "Bootstrap 5 components and patterns for government services."
+    }
+  ]
+}

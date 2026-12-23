@@ -91,6 +91,7 @@ The card markup is built locally, not through the shared Card helpers in [`src/c
 
 ## Preview
 
-- DXP: `npm run dev:dxp`, `default` preview (`preview.data.json`: `listing.source` `current`, `settings.display` `name`). The preview lists the children of `ctx.assetId`. Check the dev server supplies an asset id, otherwise the list is empty.
+- DXP: `npm run cmp` / `dev:dxp`. Manifest previews: `default` (`example.data.json`, name display) and `nameAndDescription` (`example.description.data.json`). Both include `previewChildren` fixture cards; when `IS_LOCAL` is true the component renders those instead of calling the Content API.
+- On Matrix (`IS_LOCAL` false), the listing uses live child pages from the Content API as usual.
 - The DXP preview loads the published `qld.bootstrap.css` (see `preview.html`), not the local SCSS. Changes to `card-listing.scss` show in the preview only after that stylesheet is rebuilt and published.
 - Storybook: none
