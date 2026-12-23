@@ -1,6 +1,6 @@
 {
   "$schema": "http://localhost:3000/schemas/v1.json#",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "name": "header",
   "displayName": "Header",
   "description": "Queensland Government site header: pre-header, brand variants, site search, and primary navigation from the generate-site-navigation design.",
@@ -13,18 +13,6 @@
     }
   },
   "environment": [
-    {
-      "name": "BASE_DOMAIN",
-      "required": false
-    },
-    {
-      "name": "BASE_PATH",
-      "required": false
-    },
-    {
-      "name": "BASE_URL",
-      "required": false
-    },
     {
       "name": "IS_LOCAL",
       "required": false
