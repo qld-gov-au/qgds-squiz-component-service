@@ -18,9 +18,8 @@ Queensland Government site footer for QGDS Bootstrap 5. DXP Edge delivery uses T
 - **Display name:** Footer
 - **Namespace:** `qgds-bs5`
 - **Type / entry:** `edge` / `main.ts`
-- **Version:** `0.1.0` — bump `manifest.json` `version` for each deploy.
+- **Version:** `0.1.2` — bump `manifest.json` `version` for each deploy.
 - **Previews:** `default`, `defaultBlank`, `dark`, `darkAlt`. Each uses `preview.html` as the wrapper and an `example*.data.json` fixture.
-- **Environment:** `BASE_DOMAIN`, `BASE_URL`, `MX_API`, `BEARER_AUTH`, `AMAPI_TOKEN`, `AMAPI_CACHE_TTL_WEEKS`. All optional (`required: false`). See [Content API and environment](#content-api-and-environment).
 
 ## Editor fields
 
@@ -59,9 +58,9 @@ Compared with QGDS `footer.hbs`:
 - **Editor mode:** `data-sq-field` when `info.ctx.editor` is truthy on `sitename`, `contact.content`, `contact.button`, `copyright.content`.
 - **Escaping:** `xssSafeContent` for author HTML; [`attributes.ts`](../../utils/attributes.ts) for hrefs and `data-sq-field`; HTML via [`html.ts`](../../utils/html.ts) tagged template.
 
-## Content API and environment
+## Matrix asset links
 
-**Matrix asset links.** Any `SquizLink` with a `matrixAssetId` is resolved in `main.ts` before render. [`resolveFooterSquizLinks.ts`](lib/resolveFooterSquizLinks.ts) calls shared [`resolveOptionalSquizLink`](../../utils/squizLink.ts). Covers `contact.button`, `footerLinks.list[]`, and both optional columns (`followLinks[].link`, `customLinks[]`). The organisation link is fixed. Manual `url` values are not resolved; author `text` is kept.
+Any `SquizLink` with a `matrixAssetId` is resolved in `main.ts` before render. [`resolveFooterSquizLinks.ts`](lib/resolveFooterSquizLinks.ts) calls shared [`resolveOptionalSquizLink`](../../utils/squizLink.ts), which uses Matrix `info.fns.resolveMatrixAssetById`. Covers `contact.button`, `footerLinks.list[]`, and both optional columns (`followLinks[].link`, `customLinks[]`). The organisation link is fixed. Manual `url` values are not resolved; author `text` is kept.
 
 After resolution:
 
@@ -69,20 +68,9 @@ After resolution:
 - **Government and custom links.** Render only with a safe URL and label; otherwise dropped. Empty government list falls back to defaults.
 - **Social links.** Render only with a safe URL.
 
-**Local dev.** Without AMAPI tokens in the repo `.env`, the dev mock often returns a name but no URL: the contact button keeps the default href; link lists omit those entries. Set `BASE_DOMAIN` and `AMAPI_TOKEN` (or equivalent) to resolve real URLs locally.
-
 Tests use a mocked resolver and make no network calls.
 
-**Site lineage.** The footer does not use [`dxp/utils/matrix/siteLineage`](../../utils/matrix/siteLineage/). Footer links are authored only.
-
-| Key | Why |
-| --- | --- |
-| `BASE_DOMAIN`, `BASE_URL` | Matrix origin for AMAPI / Content API |
-| `MX_API`, `BEARER_AUTH` | Content API base and bearer token |
-| `AMAPI_TOKEN` | AMAPI bearer for local dev |
-| `AMAPI_CACHE_TTL_WEEKS` | Cache TTL for local AMAPI proxy |
-
-Do not put secrets in the manifest.
+The footer does not use [`dxp/utils/matrix/siteLineage`](../../utils/matrix/siteLineage/). Footer links are authored only.
 
 ## Runtime and CDN
 
