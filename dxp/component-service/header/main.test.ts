@@ -39,7 +39,7 @@ describe('Header main (production nav)', () => {
             {
                 brandLayout: 'masterBrand',
             },
-            {env: {BASE_DOMAIN: 'https://example.com'}},
+            {ctx: {url: 'https://example.com/site'}},
         );
 
         expect(rendered).toContain('data-cmp-error');
@@ -64,9 +64,8 @@ describe('Header main (production nav)', () => {
             {
                 env: {
                     API_IDENTIFIER: 'token',
-                    BASE_DOMAIN: 'https://example.com',
-                    BASE_PATH: '/site',
                 },
+                ctx: {url: 'https://example.com/site'},
             },
         );
 
@@ -94,7 +93,7 @@ describe('Header main (production nav)', () => {
                 ...masterBrandData,
                 siteRootAssetId: navUri,
             } as HeaderInput,
-            {env: {BASE_DOMAIN: 'https://example.com'}},
+            {ctx: {url: 'https://example.com/site'}},
         );
 
         expect(fetchGeneratedSiteNavigation).toHaveBeenCalled();
@@ -108,7 +107,7 @@ describe('Header main (production nav)', () => {
                 brandLayout: 'masterBrand',
                 siteRootAssetId: navUri,
             } as HeaderInput,
-            {env: {BASE_DOMAIN: 'https://example.com'}},
+            {ctx: {url: 'https://example.com/site'}},
         );
 
         expect(rendered).toContain('role="banner"');

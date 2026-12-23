@@ -112,7 +112,6 @@ Declared on header `manifest.json` `environment`. For `npm run cmp` / dev-ui, co
 
 | Variable | Purpose |
 | -------- | ------- |
-| `BASE_DOMAIN` / `BASE_PATH` / `BASE_URL` | Site context (home URL helpers, optional) |
 | `IS_LOCAL` | When true and preview JSON includes `previewNavigation`, fixture nav only — no generate-site-navigation fetch |
 | `LOCAL_FUNNELBACK_SUGGEST_URL` | Browser autosuggest URL when `IS_LOCAL` |
 | `FUNNELBACK_SUGGEST_UPSTREAM` | Local Funnelback proxy upstream — see [matrix README](../../utils/matrix/README.md) |
