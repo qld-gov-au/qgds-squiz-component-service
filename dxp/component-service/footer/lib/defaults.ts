@@ -1,11 +1,7 @@
 import type {SquizLink} from '../../../types/squiz.js';
 import type {FooterContactDetail} from '../types.js';
 
-/*
- * Fallbacks used when the author leaves a field empty. Copied from footer.hbs
- * so the Edge output matches the Storybook default, except where the QGDS spec
- * differs (see README "Markup parity").
- */
+/** Fallbacks when the author leaves a field empty. See README "Markup parity" for QGDS spec differences. */
 
 export const DEFAULT_CONTACT_TITLE = 'Contact us';
 

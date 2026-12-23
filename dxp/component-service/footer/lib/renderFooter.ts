@@ -67,14 +67,14 @@ function renderContact(contact: FooterContact | undefined, editMode: boolean): s
     const content = contact?.content?.trim() ? xssSafeContent(contact.content) : DEFAULT_CONTACT_CONTENT;
 
     const button = hasSquizLinkContent(contact?.button) ? contact?.button : DEFAULT_CONTACT_BUTTON;
-    const buttonHref = linkHref(button, 'https://www.qld.gov.au/contact-us');
+    const buttonHref = linkHref(button, DEFAULT_CONTACT_BUTTON.url);
     const buttonLabel = linkText(button, DEFAULT_CONTACT_BUTTON.text);
 
     const showList = contact?.showList !== false;
     const details = contact?.list?.length ? contact.list : DEFAULT_CONTACT_LIST;
     const list = showList ? details.map(renderContactItem).join('') : '';
 
-    // The contact column has no divider. The QGDS layout only divides the government links and optional columns.
+    // Contact column has no border-column divider.
     return html`
     <div class="col-12 col-lg-3 py-24 py-lg-0 footer-contact">
       <div class="row">
@@ -97,7 +97,6 @@ function renderGovernmentLinks(footerLinks: FooterLinkColumn | undefined): strin
     const items = (authored ?? DEFAULT_GOVERNMENT_LINKS).map(renderLinkItem).join('');
     const listClass = authored ? 'nav footer-link-list flex-column pt-lg-2' : 'nav footer-link-list flex-column';
 
-    // Fixed divider, as in the Storybook default.
     return html`
     <nav class="col-12 col-lg-2 border-column" aria-label="Footer navigation">
       <div class="footer-column pe-lg-16">
@@ -151,7 +150,6 @@ function renderOptionalColumn(column: FooterOptionalColumn | undefined, index: 1
     const ariaLabel = escapeAttribute(title || 'Footer links');
     const links = follow || custom ? html`<nav aria-label="${ariaLabel}">${follow}${custom}</nav>` : '';
 
-    // Fixed divider, as in the Storybook default.
     return html`
     <div class="col-12 col-lg-2 optional-column-${index} border-column">
       <div class="footer-column ${padding}">
@@ -204,7 +202,7 @@ function renderLegalColumn(input: FooterInput, editMode: boolean): string {
     </div>`;
 }
 
-/** Edge markup for the footer, ported from `footer.hbs`. Input must already have Matrix SquizLinks resolved. */
+/** Footer HTML. Input must already have Matrix SquizLinks resolved. */
 export function renderFooter(input: FooterInput, editMode: boolean): string {
     const variantClass = input.variant === 'dark' ? ' dark' : input.variant === 'dark-alt' ? ' dark-alt' : '';
 

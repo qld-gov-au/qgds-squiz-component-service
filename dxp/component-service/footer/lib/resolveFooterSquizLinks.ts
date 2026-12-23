@@ -7,8 +7,7 @@ async function resolveLinkList(links: SquizLink[] | undefined, info?: DxpCompone
     if (!links) {
         return links;
     }
-    const resolved = await Promise.all(links.map((link) => resolveOptionalSquizLink(link, info)));
-    return resolved.map((link, index) => link ?? links[index]);
+    return Promise.all(links.map((link) => resolveOptionalSquizLink(link, info)));
 }
 
 async function resolveFollowLinks(items: FooterFollowLink[] | undefined, info?: DxpComponentInfo): Promise<FooterFollowLink[] | undefined> {
